@@ -202,7 +202,7 @@ test("curated overrides and HTML nav protection work accurately", () => {
   assert.ok(out.includes('<a href="/ja/">日本語</a>'));
 });
 
-test("all 470 /hant/ server-rendered pages render cleanly with no /zh/ leaks or simplified-only char leaks", () => {
+test("all 471 /hant/ server-rendered pages render cleanly with no /zh/ leaks or simplified-only char leaks", () => {
   const paths: string[] = [
     "/hant/hexagrams",
     "/hant/trigrams",
@@ -215,7 +215,7 @@ test("all 470 /hant/ server-rendered pages render cleanly with no /zh/ leaks or 
     paths.push(`/hant/hexagram/${slug}`);
     for (let p = 1; p <= 6; p++) paths.push(`/hant/hexagram/${slug}/line-${p}`);
   }
-  assert.equal(paths.length, 470);
+  assert.equal(paths.length, 471);
 
   const chKeys = new Set(Object.keys(s2t.ch));
   const badChars: string[] = [];
@@ -257,10 +257,10 @@ test("all 470 /hant/ server-rendered pages render cleanly with no /zh/ leaks or 
   }
 });
 
-test("sitemap includes all 1884 URLs (471 x 4) with zh-Hant alternates", () => {
+test("sitemap includes all 1888 URLs (472 x 4) with zh-Hant alternates", () => {
   const xml = sitemap(ORIGIN);
   const urls = [...xml.matchAll(/<url>/g)];
-  assert.equal(urls.length, 1884);
+  assert.equal(urls.length, 1888);
   for (const sample of [
     `${ORIGIN}/hant/`,
     `${ORIGIN}/hant/hexagrams`,
@@ -273,7 +273,7 @@ test("sitemap includes all 1884 URLs (471 x 4) with zh-Hant alternates", () => {
     assert.ok(xml.includes(`<loc>${sample}</loc>`), `sitemap missing ${sample}`);
   }
   const zhHantLinks = [...xml.matchAll(/hreflang="zh-Hant"/g)];
-  assert.equal(zhHantLinks.length, 1884);
+  assert.equal(zhHantLinks.length, 1888);
 });
 
 test("worker redirects, landing, API, and MCP support hant cleanly", async () => {

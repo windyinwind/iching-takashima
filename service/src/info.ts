@@ -3,7 +3,7 @@
 import type { Lang } from "./pages.ts";
 import { toHant } from "./engine/hant.ts";
 
-export const INFO = ["about", "contact", "privacy", "terms"] as const;
+export const INFO = ["about", "ai", "contact", "privacy", "terms"] as const;
 export type InfoSlug = (typeof INFO)[number];
 export const infoPath = (lang: Lang, slug: InfoSlug) => `/${lang}/${slug}`;
 
@@ -14,12 +14,19 @@ const UPDATED = { en: "Last updated: 23 November 2026", zh: "最后更新：2026
 
 export const INFO_TITLES: Record<InfoSlug, Record<Lang, string>> = {
   about: { en: "About this site", zh: "关于本站", hant: "關於本站", ja: "このサイトについて" },
+  ai: { en: "Use it with your AI assistant", zh: "在 AI 助手里使用", hant: "在 AI 助手裡使用", ja: "AI アシスタントで使う" },
   contact: { en: "Contact and support", zh: "联系与支持", hant: "聯繫與支持", ja: "お問い合わせ・サポート" },
   privacy: { en: "Privacy policy", zh: "隐私政策", hant: "隱私政策", ja: "プライバシーポリシー" },
   terms: { en: "Terms of use", zh: "使用条款", hant: "使用條款", ja: "利用規約" },
 };
 
 const DESCRIPTIONS: Record<InfoSlug, Record<Lang, string>> = {
+  ai: {
+    en: "Cast and read with Takashima's method inside Claude, ChatGPT, Grok, Cursor and other AI assistants: a free MCP server, a ready-made prompt and the open-source skill.",
+    zh: "在 Claude、ChatGPT、Grok、Cursor 等 AI 助手里按高岛略筮法起卦读卦：免费 MCP 服务、现成提示词与开源技能包。",
+    hant: "在 Claude、ChatGPT、Grok、Cursor 等 AI 助手裡按高島略筮法起卦讀卦：免費 MCP 服務、現成提示詞與開源技能包。",
+    ja: "Claude・ChatGPT・Grok・Cursor などの AI アシスタントで高島流略筮法の起卦と読卦を：無料 MCP サーバー、そのまま使えるプロンプト、オープンソースのスキル。",
+  },
   about: {
     en: "What this I Ching site is, where its texts come from, and how the Takashima method of casting works here.",
     zh: "本站是什么、经文与注释的出处，以及本站如何按高岛略筮法起卦。",
@@ -118,7 +125,120 @@ const termsZh = (l: "zh" | "hant") => `
 <h2>变更</h2>
 <p>本条款可能更新，以上日期为最新版本。</p>`;
 
+// 「在 AI 助手里使用」：把同一套起卦引擎交给各家 AI 助手。所有入口都指向同一个
+// MCP 服务或开源仓库，起卦结果处处一致。提示词与 MCP 服务的 INSTRUCTIONS 同一套规则：
+// 不问所占何事、不预测、引文标出处。
+const MCP_JSON = (o: string) => `{
+  "mcpServers": {
+    "iching-takashima": { "url": "${o}/mcp" }
+  }
+}`;
+const pre = (t: string) => `<pre class="copy"><code>${t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</code></pre>`;
+
+const promptZh = (o: string, l: "zh" | "hant") => `你是《周易》研读助手，按高岛呑象《増補高島易断》的略筮法带我起卦、读卦。请遵守：
+1. 不要问我要问的是什么事。事情放在我心里；我若说出来，不复述，也不拿它当起卦输入。
+2. 先讲起卦前的准备：一事一占、默念在心、去私心、静心收息、至诚之际报数。然后请我随口说一句当下浮现的话，作为起卦输入。
+3. 起卦与经文以 ${o} 为准。你若能调用 MCP 工具（${o}/mcp），用 iching_guide、iching_cast、iching_takashima 起卦查卦，把起卦过程逐条照录；不能调用工具时，请我在 ${o}/${l}/ 起卦，把结果页的链接或内容贴给你，你据页面上的卦辞、爻辞与高岛原注讲解。
+4. 引用高岛原文要说明出处；你自己的白话讲解，要说明是你的讲解。
+5. 不做预测，不说能成不能成。给结构、经文与出处，结论留给我。`;
+
+const aiZh = (o: string, l: "zh" | "hant") => `
+<p>本站的起卦引擎可以接进你常用的 AI 助手：在对话里起卦，每一步都看得见，同一输入处处得出同一卦。下面几种方式都免费。</p>
+<h2>直接用：Grok Bot</h2>
+<p>不用任何设置，打开 ${a(BOT, "Grok Bot")} 就能在对话中起卦、读卦。</p>
+<h2>接入 MCP 服务（Claude、ChatGPT、Cursor 等）</h2>
+<p>支持 MCP 的 AI 助手，加上这个地址即可，无需账号或密钥：</p>
+${pre(`${o}/mcp`)}
+<ul>
+<li><strong>Claude</strong>（网页版与桌面版）：设置 → 连接器（Connectors）→ 添加自定义连接器，填入上面的地址。</li>
+<li><strong>ChatGPT</strong>：在设置中开启开发者模式后新建连接器，填入上面的地址，身份验证选“无”。需要支持自定义连接器的套餐。</li>
+<li><strong>Claude Code</strong>：在终端运行</li>
+</ul>
+${pre(`claude mcp add --transport http iching-takashima ${o}/mcp`)}
+<ul><li><strong>Cursor 等其他客户端</strong>：在 MCP 配置文件中加入下面一段（字段名各家略有不同，例如 Gemini CLI 用 <code>httpUrl</code>）：</li></ul>
+${pre(MCP_JSON(o))}
+<p>接好后对它说“帮我起一卦，要能看到起卦过程”即可。服务提供四个工具：起卦前的准备、起卦、查经文、查高岛原注。</p>
+<h2>通用提示词</h2>
+<p>不支持 MCP 的 AI 助手，可以把下面这段提示词复制进对话开头，或设为自定义指令：</p>
+${pre(promptZh(o, l))}
+<h2>开源技能包（GitHub）</h2>
+<p>起卦引擎与数据开源（MIT 许可），见 ${a(REPO, "GitHub 仓库")}。其中 <code>skills/zhouyi-lookup</code> 是一个零依赖的 Agent Skill（Python 命令行工具，离线可用），可以装进支持技能的 AI 编程助手；仓库说明里也有 Grok Build 插件的安装命令。</p>
+<h2>腾讯 WorkBuddy</h2>
+<p>在 WorkBuddy 专家市场搜索“周易卦源”：免费版可起卦并查经文与高岛原注；专业版另附高岛原注的逐条白话与逐卦导读。</p>
+<h2>边界</h2>
+<p>无论在哪个助手里用，规则都一样：不问你要问的是什么事，不作预测，引文标明出处，结论由你自己下。MCP 服务的请求与网页请求一样处理，不作保存，详见${a(`/${l}/privacy`, "隐私政策")}。</p>`;
+
+const promptEn = (o: string) => `You are an I Ching study companion. Guide me through Takashima Donshō's abbreviated yarrow-stalk method (略筮法, from Zōho Takashima Ekidan). Rules:
+1. Never ask what my question is. It stays in my mind. If I type it, don't repeat it or use it as input.
+2. First explain the preparation: one matter per cast, hold it in mind, set aside what you want the answer to be, settle your breath, and speak when your attention is fullest. Then ask me for a short phrase that comes to mind, as the casting input.
+3. Use ${o} as the source for the cast and the texts. If you can call MCP tools (${o}/mcp), cast with iching_guide, iching_cast and iching_takashima and relay every step exactly as returned. If you can't, ask me to cast at ${o}/en/ and paste the result link or text, then explain from the judgment, line text and Takashima's commentary on that page.
+4. Attribute every quotation from Takashima. When you translate or paraphrase, say it is yours.
+5. Make no predictions and never say whether something will succeed. Give the structure, the text and the sources, and leave the conclusion to me.`;
+
+const aiEn = (o: string) => `
+<p>The casting engine behind this site can run inside the AI assistant you already use: you cast in the conversation, every step is shown, and the same input gives the same hexagram everywhere. All of the options below are free.</p>
+<h2>Ready to use: Grok Bot</h2>
+<p>No setup: open the ${a(BOT, "Grok Bot")} and cast and read in conversation.</p>
+<h2>Connect the MCP server (Claude, ChatGPT, Cursor and others)</h2>
+<p>Any assistant that supports MCP can use this address. No account or key is needed:</p>
+${pre(`${o}/mcp`)}
+<ul>
+<li><strong>Claude</strong> (web and desktop): Settings → Connectors → Add custom connector, and paste the address.</li>
+<li><strong>ChatGPT</strong>: turn on developer mode in Settings, create a connector with the address above and choose no authentication. Requires a plan that supports custom connectors.</li>
+<li><strong>Claude Code</strong>: run</li>
+</ul>
+${pre(`claude mcp add --transport http iching-takashima ${o}/mcp`)}
+<ul><li><strong>Cursor and other clients</strong>: add this to the MCP configuration (field names vary slightly; Gemini CLI, for example, uses <code>httpUrl</code>):</li></ul>
+${pre(MCP_JSON(o))}
+<p>Then say “Cast a hexagram for me and show the steps”. The server provides four tools: the preparation guide, the cast, the classic text and Takashima’s commentary.</p>
+<h2>A prompt for any assistant</h2>
+<p>For assistants without MCP, paste this at the start of a conversation or save it as custom instructions:</p>
+${pre(promptEn(o))}
+<h2>Open-source skill (GitHub)</h2>
+<p>The engine and data are open source (MIT licence) in the ${a(REPO, "GitHub repository")}. Its <code>skills/zhouyi-lookup</code> folder is a zero-dependency Agent Skill (a Python command-line tool that works offline) for AI coding assistants that support skills; the README also has the install commands for the Grok Build plugin.</p>
+<h2>Tencent WorkBuddy</h2>
+<p>For Chinese-language users, search for “周易卦源” in the WorkBuddy expert marketplace: the free version casts and looks up the text and Takashima’s commentary; the Pro version adds a plain-Chinese rendering of the commentary, item by item, and a structural guide to each hexagram.</p>
+<h2>Boundaries</h2>
+<p>The rules are the same in every assistant: it never asks what your question is, makes no predictions, attributes its quotations, and leaves the conclusion to you. Requests to the MCP server are handled like page requests and are not stored; see the ${a("/en/privacy", "privacy policy")}.</p>`;
+
+const promptJa = (o: string) => `あなたは易経の学習の相手です。高島呑象『増補高島易断』の略筮法で、私の起卦と読卦を手伝ってください。次を守ってください。
+1. 何を占うのかを尋ねないこと。それは私の心の中にあります。私が書いてしまっても、繰り返したり起卦の入力に使ったりしないこと。
+2. まず起卦の準備を説明すること：一事一占、心に念じる、私心を去る、呼吸を静める、至誠のときに数を告げる。そのうえで、いま浮かんだ短い言葉を起卦の入力として尋ねること。
+3. 起卦と経文は ${o} を基準とすること。MCP ツール（${o}/mcp）を使えるなら iching_guide・iching_cast・iching_takashima で起卦・検索し、手順を返されたとおり一つずつ伝えること。使えない場合は ${o}/ja/ で起卦して結果のリンクか内容を貼るよう私に頼み、そのページの卦辞・爻辞・高島の解釈にもとづいて説明すること。
+4. 高島の原文を引くときは出典を示すこと。あなた自身の訳や説明は、そうと明記すること。
+5. 予測をせず、成否を言わないこと。構造・経文・出典を示し、結論は私に委ねること。`;
+
+const aiJa = (o: string) => `
+<p>本サイトの起卦エンジンは、普段お使いの AI アシスタントの中でも動かせます。会話の中で卦を立て、すべての手順が見え、同じ入力からはどこでも同じ卦が得られます。以下はすべて無料です。</p>
+<h2>すぐ使える：Grok Bot</h2>
+<p>設定は不要です。${a(BOT, "Grok Bot")} を開けば、会話で卦を立てて読めます。</p>
+<h2>MCP サーバーに接続（Claude・ChatGPT・Cursor など）</h2>
+<p>MCP に対応した AI アシスタントなら、このアドレスを追加するだけです。アカウントやキーは不要です。</p>
+${pre(`${o}/mcp`)}
+<ul>
+<li><strong>Claude</strong>（ウェブ版・デスクトップ版）：設定 → コネクタ → カスタムコネクタを追加し、上のアドレスを入力。</li>
+<li><strong>ChatGPT</strong>：設定で開発者モードをオンにしてコネクタを作成し、上のアドレスを入力、認証は「なし」を選択。カスタムコネクタに対応したプランが必要です。</li>
+<li><strong>Claude Code</strong>：ターミナルで次を実行</li>
+</ul>
+${pre(`claude mcp add --transport http iching-takashima ${o}/mcp`)}
+<ul><li><strong>Cursor などその他のクライアント</strong>：MCP の設定ファイルに次を追加（項目名はクライアントにより少し異なります。たとえば Gemini CLI は <code>httpUrl</code>）：</li></ul>
+${pre(MCP_JSON(o))}
+<p>接続したら「卦を立てて、手順も見せて」と話しかけてください。準備の案内・起卦・経文・高島の解釈の四つのツールがあります。</p>
+<h2>どの AI でも使えるプロンプト</h2>
+<p>MCP に対応していない AI アシスタントでは、次のプロンプトを会話の最初に貼るか、カスタム指示に保存してください。</p>
+${pre(promptJa(o))}
+<h2>オープンソースのスキル（GitHub）</h2>
+<p>エンジンとデータはオープンソース（MIT ライセンス）で ${a(REPO, "GitHub リポジトリ")} にあります。<code>skills/zhouyi-lookup</code> は依存関係のない Agent Skill（オフラインで動く Python のコマンドラインツール）で、スキル対応の AI コーディングアシスタントに組み込めます。README には Grok Build プラグインのインストール方法もあります。</p>
+<h2>境界</h2>
+<p>どのアシスタントで使っても決まりは同じです。何を占うかは尋ねず、予測をせず、引用には出典を示し、結論はあなたが下します。MCP サーバーへのリクエストはページへのリクエストと同じく扱い、保存しません。詳しくは${a("/ja/privacy", "プライバシーポリシー")}をご覧ください。</p>`;
+
 const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
+  ai: {
+    en: (o) => aiEn(o),
+    zh: (o) => aiZh(o, "zh"),
+    hant: (o) => toHant(aiZh(o, "hant")).replace(/无/g, "無"),
+    ja: (o) => aiJa(o),
+  },
   about: {
     en: (o) => `
 <p>This site is a study tool for the <em>I Ching</em> (the <em>Book of Changes</em>, 周易). You can cast a hexagram by Takashima Donshō’s short method (略筮), splitting the stalks yourself and seeing every step, and then read the classic text and Takashima’s commentary for the result.</p>
