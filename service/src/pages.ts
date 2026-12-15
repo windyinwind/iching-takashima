@@ -12,6 +12,9 @@ export const LANGS: Lang[] = ["en", "zh", "hant", "ja"];
 export const htmlLang = (l: Lang) => (l === "zh" ? "zh-Hans" : l === "hant" ? "zh-Hant" : l);
 const zhKey = (l: Lang): "en" | "zh" | "ja" => (l === "hant" ? "zh" : l);
 const EXCERPTS: any = excerptsJson;
+// Left out of public pages, as in the API, MCP server and CLI (see compliance.md).
+const SENSITIVE_TOPICS = new Set<string>(T.sensitive_topics);
+const SENSITIVE_TAGS = new Set<string>(T.sensitive_tags);
 const ORDER = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
 const TRIGRAM_SLUG: Record<string, string> = { "乾": "qian", "兑": "dui", "离": "li", "震": "zhen", "巽": "xun", "坎": "kan", "艮": "gen", "坤": "kun" };
 const SLUG_TRIGRAM = Object.fromEntries(Object.entries(TRIGRAM_SLUG).map(([k, v]) => [v, k]));
@@ -34,6 +37,7 @@ export const W = {
     lower: "Lower (inner) trigram", upper: "Upper (outer) trigram", changesTo: "If this line moves, it changes to",
     takashima: "From Takashima's commentary", tkFull: "Read your own cast with Takashima's method, step by step: the Grok Bot.",
     zhan: "By topic, from Takashima", cases: "Recorded cases",
+    zhSummary: (z: number, c: number) => `Takashima’s readings by topic${c ? " and recorded cases" : ""}, in the original Chinese`,
     tkZhOnly: "Takashima’s commentary in the Chinese text.",
     legge: "English: James Legge, The Yî King (1882), public domain.", prev: "Previous", next: "Next",
     structure: "Structure", asLower: "As the lower trigram", asUpper: "As the upper trigram",
@@ -46,7 +50,7 @@ export const W = {
     judgment: "卦辞", lines: "六爻", line: (p: number) => `第 ${p + 1} 爻`, original: "原文",
     lower: "下卦（内卦）", upper: "上卦（外卦）", changesTo: "此爻动则变为",
     takashima: "高岛原书", tkFull: "自己起卦、按高岛法逐步占断：见 Grok Bot。", tkZhOnly: "",
-    zhan: "分事占断", cases: "占例",
+    zhan: "分事占断", cases: "占例", zhSummary: (_z: number, _c: number) => "",
     legge: "", prev: "上一卦", next: "下一卦",
     structure: "象数结构", asLower: "为下卦", asUpper: "为上卦",
     plain: "白话", plainNote: "把经文与义理用现代白话讲一遍，帮你读懂原文，不是对你所占事项的判断。",
@@ -58,7 +62,7 @@ export const W = {
     judgment: "卦辭", lines: "六爻", line: (p: number) => `第 ${p + 1} 爻`, original: "原文",
     lower: "下卦（內卦）", upper: "上卦（外卦）", changesTo: "此爻動則變為",
     takashima: "高島原書", tkFull: "自己起卦、按高島法逐步占斷：見 Grok Bot。", tkZhOnly: "",
-    zhan: "分事占斷", cases: "占例",
+    zhan: "分事占斷", cases: "占例", zhSummary: (_z: number, _c: number) => "",
     legge: "", prev: "上一卦", next: "下一卦",
     structure: "象數結構", asLower: "為下卦", asUpper: "為上卦",
     plain: "白話", plainNote: "把經文與義理用現代白話講一遍，幫你讀懂原文，不是對你所占事項的判斷。",
@@ -71,6 +75,7 @@ export const W = {
     lower: "下卦（内卦）", upper: "上卦（外卦）", changesTo: "この爻が動けば之卦は",
     takashima: "高島の解釈", tkFull: "自分の卦を高島流で一歩ずつ読むなら Grok Bot で。",
     zhan: "事項別の占断", cases: "占例",
+    zhSummary: (_z: number, c: number) => `高島の事項別占断${c ? "と占例" : ""}（漢文原文）`,
     tkZhOnly: "高島の解釈は漢文テキストのまま掲げます。",
     legge: "", prev: "前の卦", next: "次の卦",
     structure: "卦の構造", asLower: "下卦として", asUpper: "上卦として",
@@ -166,13 +171,16 @@ export const GTM_NOSCRIPT = `<noscript><iframe src="https://www.googletagmanager
 export const ADSENSE_HEAD = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2386768377934520" crossorigin="anonymous"></script>`;
 
 // --- advertising ------------------------------------------------------------
-// Manual AdSense units. The slot IDs are created in the AdSense dashboard; until they are
-// filled in, adUnit() renders nothing and every page stays exactly as it is today.
+// Manual AdSense units. Until the site is approved no ad fills, and each unit left an
+// empty 90px gap on every page, which reads as unfinished to a reviewer. Keep this
+// false until AdSense approves the site; the head script (ADSENSE_HEAD) stays on, as the
+// review needs it.
+export const ADS_LIVE = false;
 export const AD_SLOT_INARTICLE = "4165708695";
 export const AD_SLOT_DISPLAY = "1241383649";
 
 export function adUnit(slot: string, format = "auto") {
-  if (!slot) return "";
+  if (!ADS_LIVE || !slot) return "";
   return `<div class="adbox"><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2386768377934520" data-ad-slot="${esc(slot)}" data-ad-format="${esc(format)}" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div>`;
 }
 
@@ -262,15 +270,24 @@ function takashimaBlock(lang: Lang, n: number, key: string) {
   // The per-topic readings (分事占断) and recorded cases (占例) exist in the source for
   // nearly every line (zhan: 384/384, cases: 381/384) but were never rendered; they are
   // the most page-specific text the book has, so they belong on the page.
-  const zhan = (src?.zhan ?? []).filter((z: any) => z?.text?.trim());
+  // Health, pregnancy and Meiji-era war content stays out, as in the API, the MCP server
+  // and the CLI (compliance.md): a public page must not read like a medical or
+  // childbirth forecast, which is also what ad-policy reviewers look for.
+  const zhan = (src?.zhan ?? []).filter((z: any) => z?.text?.trim() && !SENSITIVE_TOPICS.has(z.topic));
+  const cases = (src?.cases ?? []).filter((c: any) => c?.text?.length && !(c.tags ?? []).some((t: string) => SENSITIVE_TAGS.has(t)));
+  // Topic readings and cases are only in Chinese. On an English or Japanese page they sit
+  // in a labelled, collapsed block marked lang="zh", so the page reads in its own language.
+  const zl = isZh ? "" : ' lang="zh"';
   const zhanHtml = zhan.length
-    ? `<h4>${esc(w.zhan)}</h4><dl class="zhan">${zhan.map((z: any) => `<div><dt>${esc(z.topic)}</dt><dd${lp}>${esc(z.text)}</dd></div>`).join("")}</dl>`
+    ? `<h4>${esc(w.zhan)}</h4><dl class="zhan">${zhan.map((z: any) => `<div><dt>${esc(z.topic)}</dt><dd${zl}>${esc(z.text)}</dd></div>`).join("")}</dl>`
     : "";
-  const cases = (src?.cases ?? []).filter((c: any) => c?.text?.length);
   const casesHtml = cases.length
-    ? `<h4>${esc(w.cases)}</h4>${cases.map((c: any) => c.text.map((t: string) => `<p${lp}>${esc(t)}</p>`).join("")).join("")}`
+    ? `<h4>${esc(w.cases)}</h4>${cases.map((c: any) => c.text.map((t: string) => `<p${zl}>${esc(t)}</p>`).join("")).join("")}`
     : "";
-  return `<section class="tk"><h3>${esc(w.takashima)}</h3>${note}${paras.map((p: string) => `<p${lp}>${esc(p)}</p>`).join("")}${zhanHtml}${casesHtml}<p class="muted small"><a href="${TEMPLATE}" rel="noopener">${esc(w.tkFull)}</a></p></section>`;
+  const extra = zhanHtml + casesHtml;
+  const extraHtml = !extra ? "" : isZh ? extra
+    : `<details class="tk-zh"><summary>${esc(w.zhSummary(zhan.length, cases.length))}</summary>${extra}</details>`;
+  return `<section class="tk"><h3>${esc(w.takashima)}</h3>${note}${paras.map((p: string) => `<p${lp}>${esc(p)}</p>`).join("")}${extraHtml}<p class="muted small"><a href="${TEMPLATE}" rel="noopener">${esc(w.tkFull)}</a></p></section>`;
 }
 
 // WorkBuddy 专家市场上的同名专家：只在中文页面出现（平台面向中文用户），
@@ -500,6 +517,54 @@ export function hexagramsIndex(lang: Lang, origin: string) {
     `<h1>${esc(title)}</h1><ol class="grid">${grid}</ol>`);
 }
 
+// The Discussion of the Trigrams (說卦傳, one of the Ten Wings) gives each trigram a
+// quality, an animal, a part of the body and a long list of images. Quoted from the
+// classic text (public domain); the English and Japanese glosses are the site's own.
+const SHUOGUA: Record<string, { de: string; animal: string; body: string; images: string; en: [string, string, string, string]; ja: [string, string, string] }> = {
+  "乾": { de: "健", animal: "马", body: "首", images: "乾为天，为圜，为君，为父，为玉，为金，为寒，为冰，为大赤，为良马，为老马，为瘠马，为驳马，为木果。",
+    en: ["strength, firmness", "horse", "head", "heaven, the circle, the ruler, the father, jade, metal, cold, ice, deep red, a good horse, an old horse, a lean horse, a piebald horse, the fruit of trees"],
+    ja: ["健（すこやか・つよい）", "馬", "首"] },
+  "坤": { de: "顺", animal: "牛", body: "腹", images: "坤为地，为母，为布，为釜，为吝啬，为均，为子母牛，为大舆，为文，为众，为柄，其于地也为黑。",
+    en: ["yielding, devotion", "ox (cow)", "belly", "earth, the mother, cloth, the cauldron, thrift, the level, a cow with her calf, a great cart, pattern, the multitude, a handle; among soils, black soil"],
+    ja: ["順（したがう）", "牛", "腹"] },
+  "震": { de: "动", animal: "龙", body: "足", images: "震为雷，为龙，为玄黄，为旉，为大涂，为长子，为决躁，为苍筤竹，为萑苇。其于马也，为善鸣，为馵足，为作足，为的颡。其于稼也，为反生。其究为健，为蕃鲜。",
+    en: ["movement, arousal", "dragon", "foot", "thunder, the dragon, dark yellow, spreading out, a great road, the eldest son, decisive vehemence, young green bamboo, reeds; among horses, one that neighs well; among crops, those that sprout back"],
+    ja: ["動（うごく）", "龍", "足"] },
+  "巽": { de: "入", animal: "鸡", body: "股", images: "巽为木，为风，为长女，为绳直，为工，为白，为长，为高，为进退，为不果，为臭。其于人也，为寡发，为广颡，为多白眼，为近利市三倍。其究为躁卦。",
+    en: ["penetration, gentleness", "rooster", "thigh", "wood, wind, the eldest daughter, the plumb line, work, white, length, height, advancing and retreating, indecision, scent; among people, thin hair, a broad forehead, a sharp eye for gain"],
+    ja: ["入（いる）", "鶏", "股"] },
+  "坎": { de: "陷", animal: "豕", body: "耳", images: "坎为水，为沟渎，为隐伏，为矫輮，为弓轮。其于人也，为加忧，为心病，为耳痛，为血卦，为赤。其于马也，为美脊，为亟心，为下首，为薄蹄，为曳。其于舆也，为多眚，为通，为月，为盗。其于木也，为坚多心。",
+    en: ["the pit, danger", "pig", "ear", "water, ditches and channels, hiding, bending and straightening, the bow and the wheel; among people, added anxiety; the moon, thieves; among trees, those firm with much heartwood"],
+    ja: ["陥（おちいる）", "豕（いのこ）", "耳"] },
+  "离": { de: "丽", animal: "雉", body: "目", images: "离为火，为日，为电，为中女，为甲胄，为戈兵。其于人也，为大腹，为乾卦，为鳖，为蟹，为蠃，为蚌，为龟。其于木也，为科上槁。",
+    en: ["clinging, brightness", "pheasant", "eye", "fire, the sun, lightning, the middle daughter, armour and helmets, spears and weapons; dryness; the turtle, the crab, the snail, the mussel, the tortoise; among trees, those hollow and dry at the top"],
+    ja: ["麗（つく・あきらか）", "雉", "目"] },
+  "艮": { de: "止", animal: "狗", body: "手", images: "艮为山，为径路，为小石，为门阙，为果蓏，为阍寺，为指，为狗，为鼠，为黔喙之属。其于木也，为坚多节。",
+    en: ["stopping, stillness", "dog", "hand", "the mountain, a bypath, small stones, a gate, fruits and seeds, the gatekeeper, the fingers, the dog, the rat, black-billed birds; among trees, those firm and full of knots"],
+    ja: ["止（とまる）", "狗（いぬ）", "手"] },
+  "兑": { de: "说", animal: "羊", body: "口", images: "兑为泽，为少女，为巫，为口舌，为毁折，为附决。其于地也，为刚卤。为妾，为羊。",
+    en: ["joy, openness", "sheep", "mouth", "the lake, the youngest daughter, the sorceress, mouth and tongue, breaking off, falling and bursting open; among soils, hard salty ground; the concubine, the sheep"],
+    ja: ["説（よろこぶ）", "羊", "口"] },
+};
+const SG_W: Record<Lang, { head: string; de: string; animal: string; body: string; images: string; src: string}> = {
+  en: { head: "In the Discussion of the Trigrams", de: "Quality", animal: "Animal", body: "Part of the body", images: "Images", src: "From the Discussion of the Trigrams (Shuo Gua 說卦), one of the Ten Wings; the English is a gloss." },
+  zh: { head: "《说卦传》所言", de: "卦德", animal: "动物", body: "身体", images: "取象", src: "据《说卦传》（十翼之一）。" },
+  hant: { head: "《說卦傳》所言", de: "卦德", animal: "動物", body: "身體", images: "取象", src: "據《說卦傳》（十翼之一）。" },
+  ja: { head: "『説卦伝』による", de: "卦徳", animal: "動物", body: "身体", images: "象（原文）", src: "『説卦伝』（十翼の一つ）より。日本語は要旨です。" },
+};
+
+function shuoguaSection(lang: Lang, t: string) {
+  const s = SHUOGUA[t], w = SG_W[lang];
+  const vals = lang === "en" ? [s.en[0], s.en[1], s.en[2]] : lang === "ja" ? s.ja : [s.de, s.animal, s.body];
+  const rows = [[w.de, vals[0]], [w.animal, vals[1]], [w.body, vals[2]]]
+    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  const quote = `${t}，${s.de}也。${t}为${s.animal}，${t}为${s.body}。`;
+  const images = lang === "en"
+    ? `<p><b>${esc(w.images)}:</b> ${esc(s.en[3])}.</p><blockquote class="text" lang="zh">${esc(quote)}${esc(s.images)}</blockquote>`
+    : `<blockquote class="text"${lang === "ja" ? ' lang="zh"' : ""}>${esc(quote)}${esc(s.images)}</blockquote>`;
+  return `<section class="shuogua"><h2>${esc(w.head)}</h2><dl class="zhan">${rows}</dl>${images}<p class="muted small">${esc(w.src)}</p></section>`;
+}
+
 export function trigramPage(lang: Lang, slug: string, origin: string) {
   const t = SLUG_TRIGRAM[slug];
   if (!t) return null;
@@ -512,6 +577,7 @@ export function trigramPage(lang: Lang, slug: string, origin: string) {
       : `象${T.nature[t]}，家人为${T.family[t]}，五行${T.elements[t]}，方位${T.directions[t]}，先天数 ${n}，动物象${T.creatures[t]}。`;
   const title = trigramTitle(lang, t);
   const body = `<h1>${esc(title)}</h1><div class="hero">${figure([...T.trigrams[t]], { label: title })}<p>${esc(info)}</p></div>
+${shuoguaSection(lang, t)}
 <h2>${esc(w.asLower)}</h2><ol class="grid">${asLower.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("")}</ol>
 <h2>${esc(w.asUpper)}</h2><ol class="grid">${asUpper.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("")}</ol>`;
   return shell({ lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/trigram/${slug}`, description: `${title}: ${info}`, side: { trigram: t } }, body);
@@ -526,7 +592,7 @@ export function trigramsIndex(lang: Lang, origin: string) {
 }
 
 /** Bump when page content or titles change, so Google knows to recrawl. */
-const SITEMAP_LASTMOD = "2026-11-28";
+const SITEMAP_LASTMOD = "2026-11-29";
 
 export function sitemap(origin: string) {
   const urls: string[] = [];
