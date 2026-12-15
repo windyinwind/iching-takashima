@@ -63,7 +63,7 @@ const aboutZh = (o: string, l: "zh" | "hant") => `
 <ul>
 <li>《周易》经文及《十翼》传文。</li>
 <li>英文：James Legge 译 <em>The Yî King</em>（1882 年，《东方圣书》第 16 卷），已进入公有领域。</li>
-<li>高岛呑象（1832–1914）《増補高島易断》汉文本。高岛注的英文、日文译文由机器辅助翻译，再逐条对照汉文核校；本站页面只载节录。</li>
+<li>高岛呑象（1832–1914）《増補高島易断》汉文本。高岛注的英文、日文译文由机器辅助翻译，再逐条对照汉文核校；页面载高岛注汉文全文与分事占断、占例（涉及疾病、生育与战事的条目略去）；英、日译文暂为节录。</li>
 <li>繁体中文转换字典改编自 OpenCC（Apache License 2.0），并经《周易》经文人工核校。</li>
 </ul>
 <p>如发现经文或译文有误，请${a(`/${l}/contact`, "告诉我们")}。</p>
@@ -73,7 +73,10 @@ const aboutZh = (o: string, l: "zh" | "hant") => `
 <li>免费的 MCP 服务（供 AI 助手使用）：<code>${o}/mcp</code>，以及 JSON API。</li>
 <li>起卦引擎开源（MIT 许可），见 ${a(REPO, "GitHub")}。</li>
 </ul>
-<p>本站由个人开发者独立运营。</p>`;
+<h2>为什么做这个网站</h2>
+<p>我是一个对《周易》感兴趣、仍在学习中的个人开发者。读高岛呑象的《増補高島易断》时，我发现他的略筮法简洁、每一步都可以验证，而书中五百多则占例让经文变得具体可感。网上却很难找到一个能亲手起卦、又能对照原文与高岛注一起读的地方。</p>
+<p>所以我做了这个网站：把起卦免费开放给所有感兴趣的人，并把经文、白话、高岛原注放在一起，方便和我一样想学《易》的人边起卦边读书。本站不收费、不设账号，也不保存你的起卦记录。网站本身也是我的学习笔记，会随着我读得更多而持续补充。</p>
+<p>如果你也在学《易》，发现错误或有建议，欢迎${a(`/${l}/contact`, "告诉我")}。</p>`;
 
 const contactZh = (l: "zh" | "hant") => `
 <p>报告程序问题、经文错字、译文误读汉文，或询问本站相关事宜，请${a(ISSUES, "在 GitHub 提交 issue")}。需要一个免费的 GitHub 账号；issue 是公开的，请勿填写个人信息。</p>
@@ -248,7 +251,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <ul>
 <li>The classic text of the <em>Zhouyi</em>, with the commentaries of the Ten Wings.</li>
 <li>English: James Legge, <em>The Yî King</em> (Sacred Books of the East, vol. 16, 1882), in the public domain.</li>
-<li>Takashima Donshō 高島呑象 (1832–1914), <em>Zōho Takashima Ekidan</em> 増補高島易断, from its Chinese text. The English and Japanese renderings of Takashima’s commentary were made with machine assistance, then checked against the Chinese item by item; pages here show excerpts.</li>
+<li>Takashima Donshō 高島呑象 (1832–1914), <em>Zōho Takashima Ekidan</em> 増補高島易断, from its Chinese text. The English and Japanese renderings of Takashima’s commentary were made with machine assistance, then checked against the Chinese item by item. Pages carry Takashima’s full Chinese commentary, topic readings and recorded cases (entries on illness, childbirth and war are left out); the English and Japanese translations are excerpts for now.</li>
 <li>Traditional Chinese conversion tables adapted from OpenCC (Apache License 2.0) and checked against the classic text.</li>
 </ul>
 <p>If you find a mistake in a text or a translation, please ${a("/en/contact", "tell us")}.</p>
@@ -258,7 +261,10 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <li>A free MCP server for AI assistants at <code>${o}/mcp</code>, and a JSON API.</li>
 <li>The casting engine is open source (MIT licence) on ${a(REPO, "GitHub")}.</li>
 </ul>
-<p>The site is run by an independent developer.</p>`,
+<h2>Why this site exists</h2>
+<p>I’m an independent developer with a long-standing interest in the I Ching, and still a student of it. Reading Takashima Donshō’s <em>Zōho Takashima Ekidan</em>, I was drawn to his short method — simple, and every step can be checked — and to the more than five hundred recorded cases that make the old text concrete. What I couldn’t find was one place to cast a hexagram by hand and then read the classic text and Takashima’s commentary side by side.</p>
+<p>So I built it, and made casting free for anyone who is curious. The site puts the text, a plain-language retelling and Takashima’s commentary together, so that people learning the Changes the way I am can cast and read in one place. There is no charge, no account, and no record of your casts is kept. The site is also my own study notebook, and it grows as I read further.</p>
+<p>If you are learning too and spot a mistake or have a suggestion, please <a href="/en/contact">let me know</a>.</p>`,
     zh: (o) => aboutZh(o, "zh"),
     hant: (o) => toHant(aboutZh(o, "hant")),
     ja: (o) => `
@@ -269,7 +275,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <ul>
 <li>『周易』の経文と十翼の伝。</li>
 <li>英訳：James Legge, <em>The Yî King</em>（1882年、『東方聖典』第16巻）。パブリックドメイン。</li>
-<li>高島呑象（1832–1914）『増補高島易断』の漢文テキスト。高島の解釈の英訳・和訳は機械の補助で作成し、漢文と一項ずつ照合しています。各ページは抄録です。</li>
+<li>高島呑象（1832–1914）『増補高島易断』の漢文テキスト。高島の解釈の英訳・和訳は機械の補助で作成し、漢文と一項ずつ照合しています。各ページには高島の解釈の漢文全文と事項別占断・占例を載せ（病気・出産・戦争に関わる項目は除く）、英訳・和訳は現在抄録です。</li>
 <li>繁体字中国語への変換辞書は OpenCC（Apache License 2.0）を基に『周易』経文と照合しています。</li>
 </ul>
 <p>経文や翻訳の誤りにお気づきの際は${a("/ja/contact", "お知らせください")}。</p>
@@ -279,7 +285,10 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <li>AI アシスタント向けの無料 MCP サーバー <code>${o}/mcp</code> と JSON API。</li>
 <li>起卦エンジンはオープンソース（MIT ライセンス）で ${a(REPO, "GitHub")} にあります。</li>
 </ul>
-<p>本サイトは個人の開発者が運営しています。</p>`,
+<h2>このサイトをつくった理由</h2>
+<p>私は易経に関心を持ち、いまも学び続けている個人の開発者です。高島呑象の『増補高島易断』を読み、どの手順も確かめられる簡潔な略筮法と、経文を具体的にしてくれる五百を超える占例に惹かれました。けれども、自分の手で卦を立て、原文と高島の解釈を並べて読める場所はなかなか見つかりませんでした。</p>
+<p>そこでこのサイトをつくり、関心のある方なら誰でも無料で卦を立てられるようにしました。経文・やさしい解説・高島の解釈を一か所にまとめ、私と同じように易を学ぶ人が、卦を立てながら読み進められるようにしています。料金もアカウントもなく、起卦の記録も残しません。このサイトは私自身の学習ノートでもあり、読み進めるにつれて少しずつ充実させていきます。</p>
+<p>同じく易を学んでいて、誤りやご提案があれば<a href="/ja/contact">お知らせください</a>。</p>`,
   },
   contact: {
     en: () => `
