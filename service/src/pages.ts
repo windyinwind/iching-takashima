@@ -273,6 +273,14 @@ function takashimaBlock(lang: Lang, n: number, key: string) {
   return `<section class="tk"><h3>${esc(w.takashima)}</h3>${note}${paras.map((p: string) => `<p${lp}>${esc(p)}</p>`).join("")}${zhanHtml}${casesHtml}<p class="muted small"><a href="${TEMPLATE}" rel="noopener">${esc(w.tkFull)}</a></p></section>`;
 }
 
+// WorkBuddy 专家市场上的同名专家：只在中文页面出现（平台面向中文用户），
+// 一行文字、无外链（市场页没有公开网址），不作任何「更准」「能预测」之类的说法。
+function workbuddyNote(lang: Lang): string {
+  if (lang !== "zh" && lang !== "hant") return "";
+  const t = "想在 AI 助手里边起卦边读？在腾讯 WorkBuddy 专家市场搜索「周易卦源」：免费版可起卦并查经文与高岛原注；专业版另附高岛原注的逐条白话与逐卦导读。";
+  return `<p class="muted small wb-note">${esc(lang === "hant" ? toHant(t) : t)}</p>`;
+}
+
 // 人话版：64 卦 + 384 爻的现代白话转写，三语各自成文，与取象/义理原文并列展示。
 // The disclaimer is identical on every block, so embedded line sections on a hexagram
 // page omit it (note=false): it otherwise repeated seven times on one page.
@@ -408,6 +416,7 @@ ${adUnit(AD_SLOT_INARTICLE)}
 ${[5, 4, 3, 2, 1, 0].map((p) => lineSection(lang, n, p)).join("")}
 ${yong}
 ${faqSection(lang, n)}
+${workbuddyNote(lang)}
 ${adUnit(AD_SLOT_DISPLAY)}
 <nav class="prevnext">${n > 1 ? `<a rel="prev" href="${hexPath(lang, n - 1)}">← ${esc(w.prev)}: ${esc(hexShort(lang, n - 1))}</a>` : "<span></span>"}${n < 64 ? `<a rel="next" href="${hexPath(lang, n + 1)}">${esc(w.next)}: ${esc(hexShort(lang, n + 1))} →</a>` : ""}</nav>
 ${lang === "en" ? `<p class="muted small">${esc(w.legge)}</p>` : ""}
@@ -470,6 +479,7 @@ export function linePage(lang: Lang, n: number, p: number, origin: string) {
   const body = `<article><p class="kicker"><a href="${hexPath(lang, n)}">${esc(hexTitle(lang, n))}</a></p>
 ${lineSection(lang, n, p, { heading: "h1", link: false })}
 ${relatedLines(lang, n, p)}
+${workbuddyNote(lang)}
 ${adUnit(AD_SLOT_INARTICLE)}
 <nav class="prevnext">${p > 0 ? `<a rel="prev" href="${linePath(lang, n, p - 1)}">← ${esc(w.line(p - 1))}</a>` : `<a href="${hexPath(lang, n)}">← ${esc(hexShort(lang, n))}</a>`}${p < 5 ? `<a rel="next" href="${linePath(lang, n, p + 1)}">${esc(w.line(p + 1))} →</a>` : `<a href="${hexPath(lang, n)}">${esc(hexShort(lang, n))} →</a>`}</nav></article>`;
   const tail = " Drawn and explained, with Takashima's commentary.";
