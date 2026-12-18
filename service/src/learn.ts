@@ -487,8 +487,8 @@ function howToReadTheText(lang: Lang): string {
 const DESC: Record<string, Record<Lang, string>> = {
 
   "reading-a-hexagram": { en: "Yin and yang lines, reading from the bottom, the two trigrams, line names like 六五, and what to read after a cast.", zh: "阴爻阳爻、自下而上、上下卦、爻题与起卦后读什么。", hant: "陰爻陽爻、自下而上、上下卦、爻題與起卦後讀什麼。", ja: "陰爻・陽爻、下から読むこと、上下卦、爻の名前、起卦後に読むもの。" },
-  "lines-and-positions": { en: "Proper place, central lines, correspondence and neighbours: how a line is read against its place.", zh: "当位、得中、应与比：爻如何结合其位来读。", hant: "當位、得中、應與比：爻如何結合其位來讀。", ja: "当位・中・応・比：爻を位との関係で読む方法。" },
-  "the-eight-trigrams": { en: "The eight trigrams with their images, family roles and Earlier Heaven numbers.", zh: "八卦之象、家人与先天数。", hant: "八卦之象、家人與先天數。", ja: "八卦の象・家族・先天数。" },
+  "lines-and-positions": { en: "Yin and yang line positions in the I Ching: proper place, centrality, correspondence and neighbours — how each line is read against its position.", zh: "当位、得中、应与比：爻如何结合其位来读。", hant: "當位、得中、應與比：爻如何結合其位來讀。", ja: "当位・中・応・比：爻を位との関係で読む方法。" },
+  "the-eight-trigrams": { en: "The eight trigrams (Bagua) of the I Ching — Qian, Kun, Zhen, Xun, Kan, Li, Gen, Dui — with their natural images, family roles and Earlier Heaven numbers.", zh: "周易八卦详解：乾天、坤地、震雷、巽风、坎水、离火、艮山、兑泽八象，与家人关系、先天八卦数。", hant: "周易八卦詳解：乾天、坤地、震雷、巽風、坎水、離火、艮山、兌澤八象，與家人關係、先天八卦數。", ja: "易経の八卦（乾・坤・震・巽・坎・離・艮・兌）を、天・地・雷・風・水・火・山・沢の象、家族の役割、先天数とともに解説。" },
   "moving-lines": { en: "Old and young lines, moving lines, and how the changed hexagram is formed.", zh: "老少之爻、动爻与之卦如何得出。", hant: "老少之爻、動爻與之卦如何得出。", ja: "老陰老陽、動爻と之卦の求め方。" },
   "takashima-method": { en: "Takashima Donshō’s abbreviated yarrow-stalk method, step by step, with his own worked example.", zh: "高岛呑象三变略筮法，逐步讲解，附其本人占例。", hant: "高島呑象三變略筮法，逐步講解，附其本人占例。", ja: "高島呑象の三変略筮法を一歩ずつ、本人の占例つきで。" },
   "worked-example": { en: "Takashima’s own cast (21, 22, 16 → Meng, line 5 → Huan) taken apart stalk by stalk, read in full, with practice casts and the common mistakes.", zh: "把高岛本人占例（21、22、16 → 蒙卦五爻动 → 之涣）一策一策拆开，完整读一遍，附练习与常见错误。", hant: "把高島本人占例（21、22、16 → 蒙卦五爻動 → 之渙）一策一策拆開，完整讀一遍，附練習與常見錯誤。", ja: "高島自身の占例（21・22・16 → 蒙・五爻動 → 之卦は渙）を筮竹一本ずつ分解し、読み通す。練習とよくある間違いつき。" },

@@ -410,6 +410,23 @@ function inBrief(n: number) {
   return `<p class="brief"><b>In brief:</b> ${esc(name)} — “${esc(meaningWord)}” — is ${esc(T.trigram_en[h.upper][1])} over ${esc(T.trigram_en[h.lower][1])}. Legge translates its judgment: “${esc(first)}”</p>`;
 }
 
+function articleJsonLd(lang: Lang, origin: string, headline: string, crumbs: [string, string][], type: "Article" | "CollectionPage" = "Article") {
+  return {
+    "@context": "https://schema.org",
+    "@type": type,
+    ...(type === "Article" ? { headline } : { name: headline }),
+    inLanguage: htmlLang(lang),
+    about: { "@type": "CreativeWork", name: "I Ching (Book of Changes)" },
+    isPartOf: { "@type": "WebSite", name: W.en.site, url: origin },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map(([name, path], i) => ({
+        "@type": "ListItem", position: i + 1, name, item: origin + path,
+      })),
+    },
+  };
+}
+
 function hexagramPage(lang: Lang, n: number, origin: string) {
   const w = W[lang];
   const h = getByNumber(n);
@@ -438,16 +455,13 @@ ${adUnit(AD_SLOT_DISPLAY)}
 <nav class="prevnext">${n > 1 ? `<a rel="prev" href="${hexPath(lang, n - 1)}">← ${esc(w.prev)}: ${esc(hexShort(lang, n - 1))}</a>` : "<span></span>"}${n < 64 ? `<a rel="next" href="${hexPath(lang, n + 1)}">${esc(w.next)}: ${esc(hexShort(lang, n + 1))} →</a>` : ""}</nav>
 ${lang === "en" ? `<p class="muted small">${esc(w.legge)}</p>` : ""}
 </article>`;
+  const title = hexTitle(lang, n);
   return shell({
-    lang, origin, title: lang === "en" ? `${hexTitle(lang, n)} · I Ching` : lang === "ja" ? `${jaName(n)} 第${n}卦 · 易経 · 高島流略筮` : `${hexTitle(lang, n)} · ${w.site}`, description: descFor(lang, n), path: (l) => hexPath(l, n), og: `/og/${n}.png`, side: { n },
+    lang, origin, title: lang === "en" ? `${title} · I Ching` : lang === "ja" ? `${jaName(n)} 第${n}卦 · 易経 · 高島流略筮` : `${title} · ${w.site}`, description: descFor(lang, n), path: (l) => hexPath(l, n), og: `/og/${n}.png`, side: { n },
     jsonld: {
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "Article", headline: hexTitle(lang, n), inLanguage: htmlLang(lang),
-          about: { "@type": "CreativeWork", name: "I Ching (Book of Changes)" }, isPartOf: { "@type": "WebSite", name: W.en.site, url: origin },
-          breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
-            { "@type": "ListItem", position: 1, name: w.all, item: `${origin}/${lang}/hexagrams` },
-            { "@type": "ListItem", position: 2, name: hexTitle(lang, n), item: origin + hexPath(lang, n) }] } },
+        articleJsonLd(lang, origin, title, [[w.all, `/${lang}/hexagrams`], [title, hexPath(lang, n)]]),
         { "@type": "FAQPage", inLanguage: htmlLang(lang),
           mainEntity: hexFaq(lang, n).map(({ q, aText }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: aText } })) },
       ],
@@ -500,11 +514,18 @@ ${workbuddyNote(lang)}
 ${adUnit(AD_SLOT_INARTICLE)}
 <nav class="prevnext">${p > 0 ? `<a rel="prev" href="${linePath(lang, n, p - 1)}">← ${esc(w.line(p - 1))}</a>` : `<a href="${hexPath(lang, n)}">← ${esc(hexShort(lang, n))}</a>`}${p < 5 ? `<a rel="next" href="${linePath(lang, n, p + 1)}">${esc(w.line(p + 1))} →</a>` : `<a href="${hexPath(lang, n)}">${esc(hexShort(lang, n))} →</a>`}</nav></article>`;
   const tail = " Drawn and explained, with Takashima's commentary.";
+  const plainLine = PLAIN.lines[`${n}-${p}`]?.[zhKey(lang)] ?? "";
   const desc = lang === "en"
     ? `${headTitle.replace(/ · I Ching$/, "")}: “${clip(LEGGE[String(n)].lines[p], 155 - tail.length - headTitle.length)}”${tail}`
-    : lang === "ja" ? `${jaName(n)} ${w.line(p)} ${label}：${TRAD[String(n)].lines[p]} 爻の図・構造・之卦と高島の解釈。`
-      : `${title}：${(lang === "hant" ? TRAD[String(n)].lines[p] : getByNumber(n).lines[p])} 爻位图解、义理、之卦与高岛原注。`;
-  return shell({ lang, origin, title: headTitle, description: desc, path: (l) => linePath(l, n, p), og: `/og/${n}.png`, side: { n, p } }, body);
+    : lang === "ja"
+      ? `${jaName(n)} ${w.line(p)} ${label}（第${p + 1}爻）：${plainLine ? clip(plainLine, 95) : `${TRAD[String(n)].lines[p]} 爻の図・構造・之卦と高島の解釈。`}`
+      : `${title}：${plainLine ? clip(plainLine, 100) : `${(lang === "hant" ? TRAD[String(n)].lines[p] : getByNumber(n).lines[p])} 爻位图解、义理、之卦与高岛原注。`}`;
+  const jsonld = articleJsonLd(lang, origin, headTitle, [
+    [w.all, `/${lang}/hexagrams`],
+    [hexTitle(lang, n), hexPath(lang, n)],
+    [`${w.line(p)} ${label}`, linePath(lang, n, p)],
+  ]);
+  return shell({ lang, origin, title: headTitle, description: desc, path: (l) => linePath(l, n, p), og: `/og/${n}.png`, side: { n, p }, jsonld }, body);
 }
 
 export function hexagramsIndex(lang: Lang, origin: string) {
@@ -513,7 +534,8 @@ export function hexagramsIndex(lang: Lang, origin: string) {
   const title = lang === "en" ? "The 64 hexagrams of the I Ching" : lang === "ja" ? "易経 六十四卦一覧" : "周易六十四卦";
   return shell({ lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/hexagrams`,
     description: lang === "en" ? "All 64 I Ching hexagrams, each drawn line by line, with the judgment, the six lines and Takashima's commentary." :
-      lang === "ja" ? "易経の六十四卦すべてを図で一覧。卦辞・爻辞・高島呑象の解釈へ。" : "周易六十四卦全览，逐卦图示，附卦辞爻辞与高岛原注。" },
+      lang === "ja" ? "易経の六十四卦すべてを図で一覧。卦辞・爻辞・高島呑象の解釈へ。" : "周易六十四卦全览，逐卦图示，附卦辞爻辞与高岛原注。",
+    jsonld: articleJsonLd(lang, origin, title, [[w.all, `/${lang}/hexagrams`]], "CollectionPage") },
     `<h1>${esc(title)}</h1><ol class="grid">${grid}</ol>`);
 }
 
@@ -580,19 +602,23 @@ export function trigramPage(lang: Lang, slug: string, origin: string) {
 ${shuoguaSection(lang, t)}
 <h2>${esc(w.asLower)}</h2><ol class="grid">${asLower.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("")}</ol>
 <h2>${esc(w.asUpper)}</h2><ol class="grid">${asUpper.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("")}</ol>`;
-  return shell({ lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/trigram/${slug}`, description: `${title}: ${info}`, side: { trigram: t } }, body);
+  return shell({
+    lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/trigram/${slug}`, description: `${title}: ${info}`, side: { trigram: t },
+    jsonld: articleJsonLd(lang, origin, title, [[w.trigrams, `/${lang}/trigrams`], [title, `/${lang}/trigram/${slug}`]]),
+  }, body);
 }
 
 export function trigramsIndex(lang: Lang, origin: string) {
   const w = W[lang];
   const title = lang === "en" ? "The eight trigrams" : lang === "ja" ? "八卦" : "八卦";
   return shell({ lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/trigrams`,
-    description: lang === "en" ? "The eight trigrams of the I Ching in the Earlier Heaven order, each with its image and the hexagrams it forms." : `${title}：先天八卦之序，各附所成之卦。` },
+    description: lang === "en" ? "The eight trigrams of the I Ching in the Earlier Heaven order, each with its image and the hexagrams it forms." : `${title}：先天八卦之序，各附所成之卦。`,
+    jsonld: articleJsonLd(lang, origin, title, [[w.trigrams, `/${lang}/trigrams`]], "CollectionPage") },
     `<h1>${esc(title)}</h1><ol class="grid tri-grid">${ORDER.map((t) => `<li>${tLink(lang, t)}</li>`).join("")}</ol>`);
 }
 
 /** Bump when page content or titles change, so Google knows to recrawl. */
-const SITEMAP_LASTMOD = "2026-11-29";
+const SITEMAP_LASTMOD = "2026-12-18";
 
 export function sitemap(origin: string) {
   const urls: string[] = [];
@@ -631,7 +657,10 @@ export function route(path: string, origin: string): string | null {
   const lm = /^\/(en|zh|hant|ja)\/learn\/([a-z-]+)$/.exec(path);
   if (lm) {
     const lang = lm[1] as Lang, pg = learnPage(lang, lm[2]);
-    return pg && shell({ lang, origin, title: `${pg.title} · ${W[lang].site}`, description: pg.description, path: (l) => learnPath(l, lm[2]), side: { learn: lm[2] } }, pg.body.replace('<nav class="prevnext">', `${adUnit(AD_SLOT_INARTICLE)}<nav class="prevnext">`));
+    return pg && shell({
+      lang, origin, title: `${pg.title} · ${W[lang].site}`, description: pg.description, path: (l) => learnPath(l, lm[2]), side: { learn: lm[2] },
+      jsonld: articleJsonLd(lang, origin, pg.title, [[W[lang].learn, learnPath(lang, LEARN[0])], [pg.title, learnPath(lang, lm[2])]]),
+    }, pg.body.replace('<nav class="prevnext">', `${adUnit(AD_SLOT_INARTICLE)}<nav class="prevnext">`));
   }
   const im = /^\/(en|zh|hant|ja)\/([a-z]+)$/.exec(path);
   const ip = im && infoPage(im[1] as Lang, im[2], origin);
