@@ -141,7 +141,6 @@ const escapeHtml = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replac
 export default {
   async fetch(req: Request, env: Env, ctx: { waitUntil: (p: Promise<unknown>) => void }): Promise<Response> {
     const url = new URL(req.url);
-    const origin = url.origin;
     const path = url.pathname;
     // Pages move to the custom domain once CANONICAL_HOST is set; the API and MCP stay on every host so existing clients keep working.
     const home = env.CANONICAL_HOST;
@@ -152,6 +151,7 @@ export default {
     const isHttp = visitorScheme !== undefined && visitorScheme !== "https";
     if (home && url.hostname !== "localhost" && req.method === "GET" && path !== "/mcp" && !path.startsWith("/api/") && (url.hostname !== home || isHttp))
       return Response.redirect(`https://${home}${path}${url.search}`, 301);
+    const origin = home && url.hostname === home ? `https://${home}` : url.origin;
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...CORS, "Access-Control-Allow-Methods": "GET, POST, OPTIONS" } });
     const ip = req.headers.get("CF-Connecting-IP") ?? "unknown";
     if (path === "/mcp") {
