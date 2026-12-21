@@ -34,6 +34,18 @@ const UI = {
     allHex: "All 64 hexagrams",
     upperTri: "upper trigram", lowerTri: "lower trigram", lineLink: "this line explained",
     error: "Something went wrong. Please try again.",
+    journalTitle: "My reading journal",
+    journalPrivacy: "Saved only in this browser on your device. Never sent to any server.",
+    journalJump: (n) => `My journal (${n})`,
+    journalClear: "Clear all",
+    journalClearConfirm: "Clear all saved readings from this browser?",
+    journalDelete: "Delete",
+    journalOpen: "Open",
+    journalNoteLabel: "Private reflection / outcome note (stays on this device)",
+    journalNotePlaceholder: "Optional note on your situation or how it unfolded later…",
+    journalSaved: "Saved to your journal.",
+    journalSaveShared: "Save to my journal",
+    journalChanged: "→",
   },
   zh: {
     brand: "周易 · 高岛略筮",
@@ -68,6 +80,18 @@ const UI = {
     allHex: "六十四卦",
     upperTri: "上卦", lowerTri: "下卦", lineLink: "此爻详解",
     error: "出错了，请再试一次。",
+    journalTitle: "我的卦录",
+    journalPrivacy: "仅保存在你本机浏览器中，绝不上传至任何服务器。",
+    journalJump: (n) => `我的卦录（${n}）`,
+    journalClear: "清空",
+    journalClearConfirm: "确定要清空本机保存的所有卦录吗？",
+    journalDelete: "删除",
+    journalOpen: "查看",
+    journalNoteLabel: "个人随记 / 应验记录（仅留在本机）",
+    journalNotePlaceholder: "可选：记下当时的处境或日后的应验…",
+    journalSaved: "已存入本机卦录。",
+    journalSaveShared: "存入我的卦录",
+    journalChanged: "→",
   },
   hant: {
     brand: "周易 · 高島略筮",
@@ -102,6 +126,18 @@ const UI = {
     allHex: "六十四卦",
     upperTri: "上卦", lowerTri: "下卦", lineLink: "此爻詳解",
     error: "出錯了，請再試一次。",
+    journalTitle: "我的卦錄",
+    journalPrivacy: "僅保存在你本機瀏覽器中，絕不上傳至任何服務器。",
+    journalJump: (n) => `我的卦錄（${n}）`,
+    journalClear: "清空",
+    journalClearConfirm: "確定要清空本機保存的所有卦錄嗎？",
+    journalDelete: "刪除",
+    journalOpen: "查看",
+    journalNoteLabel: "個人隨記 / 應驗記錄（僅留在本機）",
+    journalNotePlaceholder: "可選：記下當時的處境或日後的應驗…",
+    journalSaved: "已存入本機卦錄。",
+    journalSaveShared: "存入我的卦錄",
+    journalChanged: "→",
   },
   ja: {
     brand: "易経 · 高島流略筮",
@@ -136,6 +172,18 @@ const UI = {
     allHex: "六十四卦一覧",
     upperTri: "上卦", lowerTri: "下卦", lineLink: "この爻の解説",
     error: "エラーが発生しました。もう一度お試しください。",
+    journalTitle: "占いの記録",
+    journalPrivacy: "この端末のブラウザ内にのみ保存され、サーバーへは送信されません。",
+    journalJump: (n) => `記録を見る（${n}）`,
+    journalClear: "すべて削除",
+    journalClearConfirm: "このブラウザに保存された記録をすべて削除しますか？",
+    journalDelete: "削除",
+    journalOpen: "開く",
+    journalNoteLabel: "個人のメモ・経過（この端末にのみ保存）",
+    journalNotePlaceholder: "任意：当時の状況やその後の経過をメモ…",
+    journalSaved: "記録に保存しました。",
+    journalSaveShared: "自分の記録に保存",
+    journalChanged: "→",
   },
 };
 
@@ -160,6 +208,35 @@ const el = (tag, attrs = {}, ...kids) => {
 const store = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+};
+const JOURNAL_KEY = "iching_journal_v1";
+const journal = {
+  list() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(JOURNAL_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  },
+  write(items) {
+    try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(items.slice(0, 50))); } catch {}
+  },
+  add(entry) {
+    const items = this.list();
+    const next = [entry, ...items].slice(0, 50);
+    this.write(next);
+    return entry;
+  },
+  updateNote(id, note) {
+    const items = this.list();
+    const hit = items.find((x) => x.id === id);
+    if (hit) { hit.note = note; this.write(items); }
+  },
+  remove(id) {
+    this.write(this.list().filter((x) => x.id !== id));
+  },
+  clear() {
+    try { localStorage.removeItem(JOURNAL_KEY); } catch {}
+  },
 };
 const session = {
   set: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} },
@@ -186,6 +263,7 @@ let guide = null;
 let input = null;      // the cast input, kept so a language switch re-renders the same reading
 let chain = null;
 let revealTimer = null;
+let currentJournalId = null;
 
 const t = (k) => UI[lang][k];
 
@@ -412,6 +490,37 @@ async function runCast(next, { animate = true } = {}) {
   for (const [k, v] of Object.entries(input)) u.searchParams.set(k, v);
   history.replaceState(null, "", u);
 
+  if ($("#shared").hidden) {
+    const existing = journal.list().find((x) => x.query === u.search && (Date.now() - Date.parse(x.at || 0)) < 3600000);
+    if (existing) {
+      currentJournalId = existing.id;
+    } else {
+      const lineLabelStr = c.moving_position != null
+        ? (lang === "en" ? `Line ${c.moving_position + 1}` : lang === "ja" ? `第${c.moving_position + 1}爻` : `第 ${c.moving_position + 1} 爻`)
+        : "";
+      const saved = journal.add({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        at: new Date().toISOString(),
+        lang,
+        n: c.hexagram.number,
+        title: c.titles?.hexagram || "",
+        line: lineLabelStr,
+        changed: c.changed ? c.changed.number : 0,
+        changedTitle: c.titles?.changed || "",
+        path: location.pathname,
+        query: u.search,
+        note: "",
+      });
+      currentJournalId = saved.id;
+      track("journal_saved", { lang, source: "cast", hexagram_number: c.hexagram.number });
+    }
+    renderAfterNote(currentJournalId, false);
+    renderJournal();
+  } else {
+    currentJournalId = null;
+    renderAfterNote(null, true);
+  }
+
   $("#method").hidden = true;
   $("#prepare").hidden = true;
   show("#reveal");
@@ -506,9 +615,83 @@ async function loadReading() {
 // wiring
 // ---------------------------------------------------------------------------
 
+function renderAfterNote(id, isShared) {
+  const box = $("#after-note");
+  if (!box) return;
+  box.replaceChildren();
+  if (isShared) {
+    const btn = el("button", { type: "button", class: "btn ghost small-btn", "data-action": "save-shared" }, t("journalSaveShared"));
+    box.append(btn);
+    box.hidden = false;
+    return;
+  }
+  if (!id) { box.hidden = true; return; }
+  const entry = journal.list().find((x) => x.id === id);
+  const ta = el("textarea", {
+    class: "journal-note",
+    rows: "2",
+    placeholder: t("journalNotePlaceholder"),
+    "aria-label": t("journalNoteLabel"),
+  });
+  ta.value = entry?.note || "";
+  const save = () => {
+    journal.updateNote(id, ta.value);
+    renderJournal();
+  };
+  ta.addEventListener("change", save);
+  ta.addEventListener("blur", save);
+  box.append(el("label", { class: "small muted" }, t("journalNoteLabel")), ta);
+  box.hidden = false;
+}
+
+function renderJournal() {
+  const items = journal.list();
+  const sec = $("#journal");
+  const list = $("#journal-list");
+  if (!sec || !list) return;
+  const startRow = $(".startrow");
+  if (startRow) {
+    let jump = startRow.querySelector(".journal-jump");
+    if (items.length) {
+      if (!jump) {
+        jump = el("a", { class: "btn ghost journal-jump", href: "#journal" });
+        startRow.append(" ", jump);
+      }
+      jump.textContent = t("journalJump")(items.length);
+    } else if (jump) {
+      jump.remove();
+    }
+  }
+  if (!items.length) {
+    sec.hidden = true;
+    list.replaceChildren();
+    return;
+  }
+  sec.hidden = false;
+  list.replaceChildren(...items.map((item) => {
+    const href = item.query ? `/${lang}/${item.query}` : (item.path || `/${lang}/`);
+    const dateStr = item.at ? new Date(item.at).toLocaleDateString(lang === "zh" ? "zh-CN" : lang === "hant" ? "zh-TW" : lang === "ja" ? "ja-JP" : "en-US", { month: "short", day: "numeric" }) : "";
+    const metaText = [dateStr, item.line, item.changedTitle ? `${t("journalChanged")} ${item.changedTitle}` : ""].filter(Boolean).join(" · ");
+    const ta = el("textarea", { class: "journal-note", rows: "2", placeholder: t("journalNotePlaceholder"), "aria-label": t("journalNoteLabel") });
+    ta.value = item.note || "";
+    ta.addEventListener("change", () => journal.updateNote(item.id, ta.value));
+    ta.addEventListener("blur", () => journal.updateNote(item.id, ta.value));
+    const del = el("button", { type: "button", class: "btn ghost small-btn", "data-del-journal": item.id }, t("journalDelete"));
+    return el("li", { class: "journal-item" },
+      el("div", { class: "journal-meta" },
+        el("a", { href, class: "journal-title" }, item.title || `#${item.n}`),
+        el("span", { class: "muted small" }, metaText),
+        del
+      ),
+      ta
+    );
+  }));
+}
+
 function restart() {
   input = null;
   chain = null;
+  currentJournalId = null;
   clearInterval(revealTimer);
   const u = new URL(location.href);
   for (const k of INPUT_KEYS) u.searchParams.delete(k);
@@ -540,6 +723,12 @@ document.addEventListener("click", async (ev) => {
     return selectTab(tab.dataset.tab);
   }
   if (ev.target.closest("#stalks")) return stalks.divide();
+  const delBtn = ev.target.closest("[data-del-journal]");
+  if (delBtn) {
+    journal.remove(delBtn.dataset.delJournal);
+    renderJournal();
+    return;
+  }
   if (!a) return;
   const act = a.dataset.action;
   if (act === "ready") {
@@ -557,7 +746,34 @@ document.addEventListener("click", async (ev) => {
     a.hidden = true;
     loadReading();
   } else if (act === "restart") restart();
-  else if (act === "copy") {
+  else if (act === "save-shared" && chain) {
+    const lineLabelStr = chain.moving_position != null
+      ? (lang === "en" ? `Line ${chain.moving_position + 1}` : lang === "ja" ? `第${chain.moving_position + 1}爻` : `第 ${chain.moving_position + 1} 爻`)
+      : "";
+    const saved = journal.add({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      at: new Date().toISOString(),
+      lang,
+      n: chain.hexagram.number,
+      title: chain.titles?.hexagram || "",
+      line: lineLabelStr,
+      changed: chain.changed ? chain.changed.number : 0,
+      changedTitle: chain.titles?.changed || "",
+      path: location.pathname,
+      query: location.search,
+      note: "",
+    });
+    currentJournalId = saved.id;
+    track("journal_saved", { lang, source: "shared", hexagram_number: chain.hexagram.number });
+    renderAfterNote(saved.id, false);
+    renderJournal();
+  } else if (act === "clear-journal") {
+    if (confirm(t("journalClearConfirm"))) {
+      journal.clear();
+      currentJournalId = null;
+      renderJournal();
+    }
+  } else if (act === "copy") {
     // Never send the URL: it carries the phrase/numbers the user cast with.
     track("share_link_copy", { lang, cast_method: methodOf(input), hexagram_number: chain?.hexagram?.number || 0 });
     try {
@@ -592,6 +808,7 @@ $("[data-panel=numbers]").addEventListener("submit", (ev) => {
 (async function init() {
   applyChrome();
   stalks.build();
+  renderJournal();
   try {
     guide = await api("guide", {});
   } catch {
@@ -614,5 +831,8 @@ $("[data-panel=numbers]").addEventListener("submit", (ev) => {
     stepView("method", { entry: "deep_link" });
     if (deep[1] && ["stalks", "phrase", "numbers", "time"].includes(deep[1])) selectTab(deep[1]);
     $("#method").scrollIntoView();
+  }
+  if (location.hash === "#journal" && journal.list().length) {
+    $("#journal")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 })();

@@ -10,7 +10,7 @@ export const infoPath = (lang: Lang, slug: InfoSlug) => `/${lang}/${slug}`;
 const REPO = "https://github.com/windyinwind/iching-takashima";
 const ISSUES = `${REPO}/issues`;
 const BOT = "https://x.ai/bot/1UcfT98mXBGBnDMaoGtG2";
-const UPDATED = { en: "Last updated: 23 November 2026", zh: "最后更新：2026 年 11 月 23 日", hant: "最後更新：2026 年 11 月 23 日", ja: "最終更新：2026年11月23日" };
+const UPDATED = { en: "Last updated: 21 December 2026", zh: "最后更新：2026 年 12 月 21 日", hant: "最後更新：2026 年 12 月 21 日", ja: "最終更新：2026年12月21日" };
 
 export const INFO_TITLES: Record<InfoSlug, Record<Lang, string>> = {
   about: { en: "About this site", zh: "关于本站", hant: "關於本站", ja: "このサイトについて" },
@@ -101,7 +101,7 @@ const privacyZh = (l: "zh" | "hant") => `
 <p>你分筮得到的数字会发送到服务器，服务器算出卦象后返回。起卦结果不保存，只会作为页面地址的一部分出现在请求日志中，同样保留几天。</p>
 <p>“分享”链接把卦象写在链接里，拿到链接的人都能看到这一卦。</p>
 <h2>浏览器中</h2>
-<p>本站在浏览器的本地存储中记住你选的语言；切换语言时，会在会话存储中暂存未完成的起卦。两者都不离开你的设备，可在浏览器设置中清除。本站自身不设置 Cookie；Google Analytics 与 AdSense 可能设置上文所述的 Cookie。</p>
+<p>本站在浏览器的本地存储中记住你选的语言，以及你主动存入“我的卦录”的起卦记录与个人随记；切换语言时，会在会话存储中暂存未完成的起卦。这些数据全部只留在你的设备上，随时可以删除或清空，绝不上传。本站自身不设置 Cookie；Google Analytics 与 AdSense 可能设置上文所述的 Cookie。</p>
 <h2>API、MCP 服务与 Grok Bot</h2>
 <p>对 API 与 MCP 服务的请求，处理方式与页面请求相同，不作保存。${a(BOT, "Grok Bot")} 运行在 xAI 的服务上，适用 ${a("https://x.ai/legal/privacy-policy", "xAI 隐私政策")}。</p>
 <h2>未成年人</h2>
@@ -324,7 +324,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <p>The numbers from your stalk-splitting are sent to the server, which works out the hexagram and sends it back. The cast is not saved. It appears in the request logs only as part of the page address, for the same few days.</p>
 <p>A “share” link carries the cast in the link itself. Anyone you give the link to can see that cast.</p>
 <h2>In your browser</h2>
-<p>The site remembers your language choice in your browser’s local storage, and briefly keeps an unfinished cast in session storage while you switch language. Neither leaves your device, and you can clear both in your browser settings. The site itself sets no cookies; Google Analytics and AdSense may set the cookies described above.</p>
+<p>The site remembers your language choice, along with any readings and private notes you save to your reading journal, in your browser’s local storage; it also briefly keeps an unfinished cast in session storage while you switch language. None of this leaves your device, and you can delete individual entries or clear everything at any time in your browser settings. The site itself sets no cookies; Google Analytics and AdSense may set the cookies described above.</p>
 <h2>API, MCP server and Grok Bot</h2>
 <p>Requests to the API and the MCP server are handled in the same way as page requests and are not stored. The ${a(BOT, "Grok Bot")} runs on xAI’s service, under ${a("https://x.ai/legal/privacy-policy", "xAI’s privacy policy")}.</p>
 <h2>Children</h2>
@@ -350,7 +350,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <p>筮竹を分けて得た数はサーバーに送られ、サーバーが卦を算出して返します。起卦の結果は保存しません。ページのアドレスの一部としてリクエストログに残るだけで、保持期間は同じく数日です。</p>
 <p>「共有」リンクには卦がリンク自体に含まれます。リンクを受け取った人は誰でもその卦を見られます。</p>
 <h2>ブラウザ内</h2>
-<p>選んだ言語をブラウザのローカルストレージに記憶し、言語を切り替える間だけ途中の起卦をセッションストレージに一時保存します。どちらも端末の外には出ず、ブラウザの設定で消去できます。本サイト自体は Cookie を使いませんが、Google Analytics と AdSense が上記の Cookie を設定する場合があります。</p>
+<p>選んだ言語や、記録機能に保存した卦と個人のメモはブラウザのローカルストレージに保存されます。また、言語を切り替える間だけ途中の起卦をセッションストレージに一時保存します。いずれも端末の外には出ず、いつでも個別に削除したりブラウザの設定で消去したりできます。本サイト自体は Cookie を使いませんが、Google Analytics と AdSense が上記の Cookie を設定する場合があります。</p>
 <h2>API・MCP サーバー・Grok Bot</h2>
 <p>API と MCP サーバーへのリクエストはページと同じ扱いで、保存しません。${a(BOT, "Grok Bot")} は xAI のサービス上で動き、${a("https://x.ai/legal/privacy-policy", "xAI のプライバシーポリシー")}が適用されます。</p>
 <h2>お子さまについて</h2>

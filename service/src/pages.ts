@@ -311,6 +311,56 @@ function plainBlock(lang: Lang, kind: "hex" | "line", n: number, p?: number, not
   return `<section class="plain"><h3>${esc(w.plain)}</h3><p>${esc(text)}</p>${note ? `<p class="muted small">${esc(w.plainNote)}</p>` : ""}</section>`;
 }
 
+function changedPreview(lang: Lang, ch: number) {
+  const head = lang === "en" ? "Changed hexagram preview" : lang === "ja" ? "之卦のプレビュー" : "之卦预览";
+  const plain = PLAIN.hexagrams[String(ch)]?.[zhKey(lang)] ?? "";
+  return `<aside class="changed-preview"><h4>${esc(head)}</h4><p>${hLink(lang, ch)}</p>${judgmentText(lang, ch)}${plain ? `<p class="muted small">${esc(plain)}</p>` : ""}</aside>`;
+}
+
+const PAGE_CTA: Record<Lang, { head: string; lead: string; cast: string; save: string; saved: string; journal: string }> = {
+  en: {
+    head: "Cast or save this reading",
+    lead: "Cast your own hexagram by Takashima’s stalk method, or save this page to your on-device reading journal.",
+    cast: "Cast a hexagram now",
+    save: "Save to my journal",
+    saved: "Saved to journal",
+    journal: "Open journal",
+  },
+  zh: {
+    head: "起卦或保存这一卦",
+    lead: "按高岛略筮法亲手起一卦，或把这一页存进本地卦录（只留在你的设备上）。",
+    cast: "现在起一卦",
+    save: "存进我的卦录",
+    saved: "已存进卦录",
+    journal: "查看卦录",
+  },
+  hant: {
+    head: "起卦或保存這一卦",
+    lead: "按高島略筮法親手起一卦，或把這一頁存進本地卦錄（只留在你的設備上）。",
+    cast: "現在起一卦",
+    save: "存進我的卦錄",
+    saved: "已存進卦錄",
+    journal: "查看卦錄",
+  },
+  ja: {
+    head: "起卦する・記録に残す",
+    lead: "高島流略筮法で自分で卦を立てるか、このページを端末内の記録に残せます。",
+    cast: "今すぐ卦を立てる",
+    save: "記録に保存する",
+    saved: "記録に保存しました",
+    journal: "記録を開く",
+  },
+};
+
+function pageCta(lang: Lang, n: number, p?: number) {
+  const c = PAGE_CTA[lang];
+  const title = hexTitle(lang, n);
+  const line = p !== undefined ? `${W[lang].line(p)} · ${lineLabel(p, linesOf(getByNumber(n))[p] === 1)}` : "";
+  const ch = p !== undefined ? changedOf(n, p) : 0;
+  const chTitle = ch ? hexTitle(lang, ch) : "";
+  return `<section class="page-cta"><h3>${esc(c.head)}</h3><p class="muted small">${esc(c.lead)}</p><div class="page-cta-actions"><a class="btn" href="/${lang}/#cast">${esc(c.cast)}</a><button type="button" class="btn ghost" data-save-journal data-n="${n}" data-title="${esc(title)}" data-line="${esc(line)}" data-changed="${ch}" data-changed-title="${esc(chTitle)}" data-saved-label="${esc(c.saved)}" data-journal-href="/${lang}/#journal" data-journal-label="${esc(c.journal)}">${esc(c.save)}</button></div></section>`;
+}
+
 function lineSection(lang: Lang, n: number, p: number, { heading = "h3", link = true } = {}) {
   const w = W[lang];
   const lines = linesOf(getByNumber(n));
@@ -325,6 +375,7 @@ function lineSection(lang: Lang, n: number, p: number, { heading = "h3", link = 
 ${meaning ? `<p>${esc(meaning.x)}</p><p>${esc(meaning.l)}</p>` : ""}
 ${plainBlock(lang, "line", n, p, heading === "h1")}
 <p class="changes">${esc(w.changesTo)} ${hLink(lang, ch, [p])}</p>
+${heading === "h1" ? changedPreview(lang, ch) : ""}
 ${heading === "h1" ? takashimaBlock(lang, n, String(p)) : ""}
 </section>`;
 }
@@ -449,6 +500,7 @@ ${adUnit(AD_SLOT_INARTICLE)}
 <h2>${esc(w.lines)}</h2>
 ${[5, 4, 3, 2, 1, 0].map((p) => lineSection(lang, n, p)).join("")}
 ${yong}
+${pageCta(lang, n)}
 ${faqSection(lang, n)}
 ${workbuddyNote(lang)}
 ${adUnit(AD_SLOT_DISPLAY)}
@@ -507,9 +559,13 @@ export function linePage(lang: Lang, n: number, p: number, origin: string) {
     ? `Hexagram ${n}.${p + 1} ${T.hexagram_en[String(n)][0]} ${getByNumber(n).name} · ${w.line(p)} ${label} · I Ching`
     : lang === "ja" ? `${jaName(n)} ${w.line(p)} ${label} · 第${n}卦 · 易経`
     : `${title} · ${w.site}`;
-  const body = `<article><p class="kicker"><a href="${hexPath(lang, n)}">${esc(hexTitle(lang, n))}</a></p>
+  const kicker = lang === "ja"
+    ? `<a href="${hexPath(lang, n)}">${esc(jaName(n))}</a> · 第${n}卦 第${p + 1}爻`
+    : `<a href="${hexPath(lang, n)}">${esc(hexTitle(lang, n))}</a>`;
+  const body = `<article><p class="kicker">${kicker}</p>
 ${lineSection(lang, n, p, { heading: "h1", link: false })}
 ${relatedLines(lang, n, p)}
+${pageCta(lang, n, p)}
 ${workbuddyNote(lang)}
 ${adUnit(AD_SLOT_INARTICLE)}
 <nav class="prevnext">${p > 0 ? `<a rel="prev" href="${linePath(lang, n, p - 1)}">← ${esc(w.line(p - 1))}</a>` : `<a href="${hexPath(lang, n)}">← ${esc(hexShort(lang, n))}</a>`}${p < 5 ? `<a rel="next" href="${linePath(lang, n, p + 1)}">${esc(w.line(p + 1))} →</a>` : `<a href="${hexPath(lang, n)}">${esc(hexShort(lang, n))} →</a>`}</nav></article>`;

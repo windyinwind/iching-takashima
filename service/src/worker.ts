@@ -17,8 +17,13 @@ const json = (data: unknown, status = 200, cache = true) =>
     headers: { ...CORS, "Cache-Control": status === 200 && cache ? "public, max-age=86400" : "no-store" },
   });
 
-const html = (body: string, extra: Record<string, string> = {}) =>
-  new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600", ...extra } });
+const hstsHeader = (origin: string): Record<string, string> =>
+  origin.startsWith("https://") && !origin.includes("localhost")
+    ? { "Strict-Transport-Security": "max-age=31536000; includeSubDomains" }
+    : {};
+
+const html = (body: string, origin: string, extra: Record<string, string> = {}) =>
+  new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600", ...hstsHeader(origin), ...extra } });
 
 const lang = (q: URLSearchParams): engine.Lang => {
   const l = q.get("lang");
@@ -89,6 +94,35 @@ async function landing(req: Request, env: Env, l: Lang, origin: string, noindex:
   const page = await env.ASSETS.fetch(new Request(origin + "/index.html"));
   const g = engine.guide(l);
   const meta = LANDING[l];
+  let ogTitle = meta.title;
+  let ogDesc = meta.description;
+  let ogImage = `${origin}/og/default.png`;
+  if (noindex) {
+    try {
+      const q = new URL(req.url).searchParams;
+      const c = engine.chain({
+        seed: q.get("seed") ?? undefined, piles: listParam(q, "piles"), numbers: listParam(q, "numbers"),
+        at: q.get("at") ?? undefined, variant: q.get("variant") ?? "lueshi", lang: l,
+      });
+      const hexTitle = engine.title(c.hexagram.number, l);
+      const changedTitle = c.changed ? engine.title(c.changed.number, l) : null;
+      const linePart = c.moving_position != null
+        ? (l === "en" ? `Line ${c.moving_position + 1}` : l === "ja" ? `第${c.moving_position + 1}爻` : `第 ${c.moving_position + 1} 爻`)
+        : "";
+      const arrowPart = changedTitle ? ` → ${changedTitle}` : "";
+      ogTitle = `${hexTitle}${linePart ? ` · ${linePart}` : ""}${arrowPart} · ${W[l].site}`;
+      ogDesc = l === "en"
+        ? `Shared I Ching reading: ${hexTitle}${linePart ? `, ${linePart}` : ""}${arrowPart}. See every step of the cast.`
+        : l === "ja"
+          ? `共有された易経の卦：${hexTitle}${linePart ? ` ${linePart}` : ""}${arrowPart}。起卦の手順をすべて表示。`
+          : l === "hant"
+            ? `分享的周易卦象：${hexTitle}${linePart ? ` ${linePart}` : ""}${arrowPart}。查看完整起卦步驟。`
+            : `分享的周易卦象：${hexTitle}${linePart ? ` ${linePart}` : ""}${arrowPart}。查看完整起卦步骤。`;
+      ogImage = `${origin}/og/${c.hexagram.number}.png`;
+    } catch {
+      // Invalid cast params fall back to the default landing metadata.
+    }
+  }
   const steps = g.prepare.map((s: any) =>
     `<li><strong>${escapeHtml(s.step)}</strong>${escapeHtml(s.say)}${s.quote ? `<blockquote class="quote"><span lang="${l === "en" ? "zh" : htmlLang(l)}">${escapeHtml(s.quote)}</span>${s.quote_en ? `<div>“${escapeHtml(s.quote_en)}”</div>` : ""}<cite>${escapeHtml(s.src)}</cite></blockquote>` : ""}</li>`).join("");
   // WebSite is what lets a search result show the site's name instead of the
@@ -109,17 +143,17 @@ async function landing(req: Request, env: Env, l: Lang, origin: string, noindex:
     ...LANGS.map((x) => `<link rel="alternate" hreflang="${htmlLang(x)}" href="${origin}/${x}/">`),
     `<link rel="alternate" hreflang="x-default" href="${origin}/en/">`,
     `<meta property="og:url" content="${origin}/${l}/">`,
-    `<meta property="og:image" content="${origin}/og/default.png">`,
-    `<meta name="twitter:image" content="${origin}/og/default.png">`,
+    `<meta property="og:image" content="${ogImage}">`,
+    `<meta name="twitter:image" content="${ogImage}">`,
     jsonld,
     noindex ? `<meta name="robots" content="noindex, follow">` : "",
   ].join("");
   return new HTMLRewriter()
     .on("html", { element: (e) => { e.setAttribute("lang", htmlLang(l)); e.setAttribute("data-lang", l); } })
-    .on("title", { element: (e) => { e.setInnerContent(meta.title); } })
-    .on('meta[name="description"]', { element: (e) => e.setAttribute("content", meta.description) })
-    .on('meta[property="og:title"]', { element: (e) => e.setAttribute("content", meta.title) })
-    .on('meta[property="og:description"]', { element: (e) => e.setAttribute("content", meta.description) })
+    .on("title", { element: (e) => { e.setInnerContent(ogTitle); } })
+    .on('meta[name="description"]', { element: (e) => e.setAttribute("content", ogDesc) })
+    .on('meta[property="og:title"]', { element: (e) => e.setAttribute("content", ogTitle) })
+    .on('meta[property="og:description"]', { element: (e) => e.setAttribute("content", ogDesc) })
     .on('meta[name="twitter:card"]', { element: (e) => e.setAttribute("content", "summary_large_image") })
     .on("head", { element: (e) => { e.append(head, { html: true }); } })
     .on("#prepare", { element: (e) => { const s = STARTROW[l]; e.prepend(`<p class="startrow"><button type="button" class="btn" data-action="ready">${s.cast}</button> <a class="btn ghost" href="/${l}/learn/worked-example">${s.example}</a></p>`, { html: true }); } })
@@ -133,7 +167,7 @@ async function landing(req: Request, env: Env, l: Lang, origin: string, noindex:
     } })
     .on("footer", { element: (e) => { e.append(`<p class="small">${infoLinks(l)}</p>`, { html: true }); } })
     .on("body", { element: (e) => { e.prepend(GTM_NOSCRIPT, { html: true }); e.append(sideScripts(l), { html: true }); } })
-    .transform(new Response(page.body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": noindex ? "no-store" : "public, max-age=3600" } }));
+    .transform(new Response(page.body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": noindex ? "no-store" : "public, max-age=3600", ...hstsHeader(origin) } }));
 }
 
 const escapeHtml = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -149,7 +183,7 @@ export default {
     // url.protocol alone would redirect-loop every local preview.
     const visitorScheme = /"scheme":"([a-z]+)"/.exec(req.headers.get("cf-visitor") ?? "")?.[1];
     const isHttp = visitorScheme !== undefined && visitorScheme !== "https";
-    if (home && url.hostname !== "localhost" && req.method === "GET" && path !== "/mcp" && !path.startsWith("/api/") && (url.hostname !== home || isHttp))
+    if (home && url.hostname !== "localhost" && (req.method === "GET" || req.method === "HEAD") && path !== "/mcp" && !path.startsWith("/api/") && (url.hostname !== home || isHttp))
       return Response.redirect(`https://${home}${path}${url.search}`, 301);
     const origin = home && url.hostname === home ? `https://${home}` : url.origin;
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...CORS, "Access-Control-Allow-Methods": "GET, POST, OPTIONS" } });
@@ -211,7 +245,7 @@ export default {
     }
 
     const page = route(path.replace(/\/$/, ""), origin);
-    if (page) return html(page);
+    if (page) return html(page, origin);
     return env.ASSETS.fetch(req);
   },
 };

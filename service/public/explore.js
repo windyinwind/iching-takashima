@@ -29,9 +29,17 @@ document.addEventListener("click", (ev) => {
 });
 
 // Scroll depth on reading pages: 50% and 90%, once each per page view.
+// Gate against headless/instant bots that scroll immediately on load with 0s dwell.
 (() => {
   const fired = new Set();
+  const loadedAt = performance.now();
+  let interacted = false;
+  for (const evt of ["pointerdown", "keydown", "touchstart", "wheel"]) {
+    addEventListener(evt, () => { interacted = true; }, { passive: true, once: true });
+  }
   addEventListener("scroll", () => {
+    if (navigator.webdriver || document.visibilityState !== "visible") return;
+    if (performance.now() - loadedAt < 1500 && !interacted) return;
     const h = document.documentElement;
     const max = h.scrollHeight - h.clientHeight;
     if (max <= 0) return;
@@ -44,6 +52,46 @@ document.addEventListener("click", (ev) => {
     }
   }, { passive: true });
 })();
+
+// Save-to-journal on hexagram and line pages (stays in localStorage on this device).
+document.addEventListener("click", (ev) => {
+  const btn = ev.target.closest("[data-save-journal]");
+  if (!btn) return;
+  const KEY = "iching_journal_v1";
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { list = []; }
+  if (!Array.isArray(list)) list = [];
+  const path = location.pathname;
+  const now = Date.now();
+  const recentSame = list[0] && list[0].path === path && !list[0].query && (now - Date.parse(list[0].at || 0)) < 60000;
+  if (!recentSame) {
+    const entry = {
+      id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
+      at: new Date(now).toISOString(),
+      lang: document.documentElement.lang,
+      n: Number(btn.dataset.n || 0),
+      title: btn.dataset.title || "",
+      line: btn.dataset.line || "",
+      changed: Number(btn.dataset.changed || 0),
+      changedTitle: btn.dataset.changedTitle || "",
+      path,
+      query: "",
+      note: "",
+    };
+    list = [entry, ...list].slice(0, 50);
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {}
+    track("journal_saved", { lang: document.documentElement.lang, source: "page", hexagram_number: entry.n });
+  }
+  btn.textContent = btn.dataset.savedLabel || "Saved";
+  btn.dataset.saved = "1";
+  if (btn.dataset.journalHref && !btn.parentElement?.querySelector(".journal-link")) {
+    const link = document.createElement("a");
+    link.className = "btn ghost journal-link";
+    link.href = btn.dataset.journalHref;
+    link.textContent = btn.dataset.journalLabel || "Open journal";
+    btn.parentElement?.append(link);
+  }
+});
 
 // Sidebar interactions: the hexagram builder and highlighting in the 64-hexagram table.
 const data = JSON.parse(document.getElementById("hexdata")?.textContent || "[]");

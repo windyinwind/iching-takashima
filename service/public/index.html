@@ -131,12 +131,22 @@
   <section id="after" class="card" hidden>
     <p class="kicker" data-i18n="step5"></p>
     <ul id="after-list" class="steps"></ul>
+    <div id="after-note" class="after-note" hidden></div>
     <div class="actions">
       <button type="button" class="btn" data-action="copy" data-i18n="copyLink"></button>
       <a class="btn ghost" href="https://x.ai/bot/1UcfT98mXBGBnDMaoGtG2" target="_blank" rel="noopener" data-i18n="openGrok"></a>
       <button type="button" class="btn ghost" data-action="restart" data-i18n="restart"></button>
     </div>
     <p id="copied" class="status" aria-live="polite"></p>
+  </section>
+
+  <section id="journal" class="card" hidden>
+    <div class="journal-head">
+      <h2 data-i18n="journalTitle"></h2>
+      <button type="button" class="btn ghost small-btn" data-action="clear-journal" data-i18n="journalClear"></button>
+    </div>
+    <p class="muted small" data-i18n="journalPrivacy"></p>
+    <ul id="journal-list" class="journal-list"></ul>
   </section>
 </main>
 
