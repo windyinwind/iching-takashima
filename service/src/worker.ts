@@ -2,7 +2,7 @@
 import * as engine from "./engine/index.ts";
 import { mcp } from "./mcp.ts";
 import { retryIn, apiTooMany, mcpTooMany } from "./guardrail.ts";
-import { LANGS, type Lang, castLinks, htmlLang, route, sideScripts, sitemap, W, GA4_HEAD, ADSENSE_HEAD } from "./pages.ts";
+import { LANGS, type Lang, castLinks, htmlLang, route, sideScripts, sitemap, W, GA4_HEAD, ADSENSE_META } from "./pages.ts";
 import { leftSidebar, rightSidebar } from "./learn.ts";
 import { infoLinks } from "./info.ts";
 
@@ -138,7 +138,7 @@ async function landing(req: Request, env: Env, l: Lang, origin: string, noindex:
   })}</script>`;
   const head = [
     GA4_HEAD,
-    ADSENSE_HEAD,
+    ADSENSE_META,
     `<link rel="canonical" href="${origin}/${l}/">`,
     ...LANGS.map((x) => `<link rel="alternate" hreflang="${htmlLang(x)}" href="${origin}/${x}/">`),
     `<link rel="alternate" hreflang="x-default" href="${origin}/en/">`,

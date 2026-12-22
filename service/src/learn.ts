@@ -35,7 +35,7 @@ const mini = (lang: Lang, n: number, hl: number[] = []) =>
 
 // --- learn pages -------------------------------------------------------------
 
-export const LEARN = ["reading-a-hexagram", "lines-and-positions", "the-eight-trigrams", "moving-lines", "takashima-method", "worked-example", "how-to-read-the-text", "related-hexagrams"];
+export const LEARN = ["reading-a-hexagram", "lines-and-positions", "the-eight-trigrams", "moving-lines", "takashima-method", "worked-example", "how-to-read-the-text", "related-hexagrams", "takashima-donsho", "yarrow-vs-coins", "ten-wings", "common-mistakes"];
 export const learnPath = (lang: Lang, slug: string) => `/${lang}/learn/${slug}`;
 
 const TITLES: Record<string, Record<Lang, string>> = {
@@ -47,6 +47,10 @@ const TITLES: Record<string, Record<Lang, string>> = {
   "worked-example": { en: "A complete cast, stalk by stalk", zh: "一次完整的起卦：逐步拆解", hant: "一次完整的起卦：逐步拆解", ja: "起卦の完全な実例：一歩ずつ" },
   "how-to-read-the-text": { en: "How to read the text", zh: "经文怎么读", hant: "經文怎麼讀", ja: "経文の読み方" },
   "related-hexagrams": { en: "Related hexagrams: inverse, opposite, nuclear", zh: "综卦、错卦、互卦", hant: "綜卦、錯卦、互卦", ja: "綜卦・錯卦・互卦" },
+  "takashima-donsho": { en: "Takashima Donshō and his Ekidan", zh: "高岛呑象与《高岛易断》", hant: "高島呑象與《高島易斷》", ja: "高島呑象と『増補高島易断』" },
+  "yarrow-vs-coins": { en: "Yarrow stalks, three-change, and three coins", zh: "大衍筮法、高岛略筮与金钱卦的比较", hant: "大衍筮法、高島略筮與金錢卦的比較", ja: "本筮法・略筮法・銭筮（コイン）の違い" },
+  "ten-wings": { en: "The Ten Wings: the oldest commentaries", zh: "《十翼》导读：读懂高岛引用的传文", hant: "《十翼》導讀：讀懂高島引用的傳文", ja: "『十翼』入門：高島が引く古典注釈を読む" },
+  "common-mistakes": { en: "Five common mistakes when casting", zh: "初学起卦常犯的五个错误", hant: "初學起卦常犯的五個錯誤", ja: "易経の起卦で初心者が陥りやすい五つの誤り" },
 };
 export const learnTitle = (lang: Lang, slug: string) => TITLES[slug][lang];
 
@@ -233,6 +237,8 @@ function body(lang: Lang, slug: string): string {
       return workedExample(lang);
     case "how-to-read-the-text":
       return howToReadTheText(lang);
+    default:
+      return extraStudyBody(lang, slug);
     case "related-hexagrams":
       return [
         p(t("Hexagrams come in families. Three relations are used constantly in commentary, Takashima’s included:", "卦与卦之间有亲缘。注家（包括高岛）常用三种关系：", "卦と卦には親戚関係があります。注釈（高島も含む）でよく使われる三つ：")),
@@ -484,6 +490,88 @@ function howToReadTheText(lang: Lang): string {
   ].join("");
 }
 
+function extraStudyBody(lang: Lang, slug: string): string {
+  const en = lang === "en", ja = lang === "ja";
+  const t = (e: string, z: string, j: string) => (en ? e : ja ? j : z);
+  switch (slug) {
+    case "takashima-donsho":
+      return [
+        p(t("Takashima Kaemon (1832–1914), known by his pen name Donshō (呑象), was not a recluse scholar. He was a Meiji-era entrepreneur who helped build Yokohama’s gasworks, railways, and reclaimed waterfront, and who turned to the <i>Zhouyi</i> during years of imprisonment in his twenties. That practical background shaped everything he wrote.",
+          "高岛嘉右卫门（1832–1914），号呑象，并非隐居书斋的经学家，而是明治维新时期的实业家，曾参与横滨煤气、铁路与填海工程。二十多岁入狱期间他专研《周易》，这段经历塑造了他务实而重验证的治易风格。",
+          "高島嘉右衛門（1832–1914）、号は呑象は、書斎にこもった学者ではなく、横浜のガス事業・鉄道・埋め立てに関わった明治の実業家です。二十代の投獄中に『周易』を熟読した経験が、実務と検証を重んじる独特の易学を形づくりました。")),
+        `<h2>${t("Why Zōho Takashima Ekidan stands out", "《増補高島易断》的独特之处", "『増補高島易断』の特徴")}</h2>`,
+        p(t("Traditional commentaries often treat the 64 hexagrams as abstract moral philosophy. Takashima paired each judgment and each of the 384 lines with two concrete layers: practical readings by topic (such as commerce, travel, marriage, or litigation) and over five hundred dated historical cases from his own life and Meiji public affairs.",
+          "历代易注多偏重抽象义理，高岛则在每卦卦辞与三百八十四爻之下，另附两层具体内容：分事占断（如商事、出行、婚姻、诉讼）与五百余则亲历占例，涵盖个人进退与明治时政。",
+          "伝統的な注釈が抽象的な道徳哲学に傾きがちなのに対し、高島は卦辞と三百八十四爻のそれぞれに、事項別の占断（商売・旅行・婚姻・訴訟など）と、五百を超える日付入りの実例（占例）を添えました。")),
+        `<h2>${t("How to read his cases critically", "如何辩证地读高岛占例", "占例を批判的に読む視点")}</h2>`,
+        p(t("<b>Separate the method from the era.</b> Takashima wrote in the late nineteenth century, and his cases reflect Meiji-era politics, social hierarchy, and wartime nationalism. On this site, passages on illness, childbirth, and war are omitted, and the remaining text is presented strictly as historical study material.",
+          "<b>把方法与时代语境分开。</b>高岛成书于十九世纪末，占例中带有明治时期的政治立场与社会观念。本站已略去涉及疾病、生育与战事的条目，其余原文仅作为历史文献与读经参考。",
+          "<b>方法と時代背景を切り分ける。</b>高島の記述には十九世紀末の明治の政治観や社会観が色濃く映っています。本サイトでは健康・出産・戦争に関わる項目を省き、残りを歴史的・文献的な学習資料として掲げています。")),
+        p(t(`<b>Focus on how he connects image to judgment.</b> The lasting value of Takashima’s work is seeing how a practitioner moves from a single moving line’s structure (see ${L(lang, "lines-and-positions")}) to a concrete decision. Use his cases as worked examples of reading the classic text, never as a template for superstition.`,
+          `<b>重点看他如何把象与断语连起来。</b>高岛书真正有价值的，是看一位研易者如何从单爻之位与象（见${L(lang, "lines-and-positions")}）落到现实抉择。把占例当成读经的示范，而不是迷信的模板。`,
+          `<b>象と断語をどう結ぶかに注目する。</b>高島の著作の真価は、一つの動爻の位置と構造（${L(lang, "lines-and-positions")}参照）から具体的な判断へ至る思考の道筋にあります。占例は迷信の型ではなく、経文を読むための実例として参照してください。`)),
+        castLink(lang, t("Try Takashima’s method yourself", "亲自试一次高岛略筮法", "高島流の略筮法を自分で試す")),
+      ].join("");
+    case "yarrow-vs-coins":
+      return [
+        p(t("People learning the <i>I Ching</i> usually encounter three ways to cast a hexagram: the classical 18-change yarrow-stalk method, Takashima’s 3-change abbreviated method, and the three-coin method. They differ in speed, ritual weight, and mathematical probability.",
+          "学习《周易》起卦，最常见有三种方法：古法大衍十八变、高岛三变略筮法，以及三枚铜钱的金钱卦。三者在耗时、仪式感与数学概率上各有不同。",
+          "易経の起卦には主に三つの方法があります。古典的な十八変の本筮法、高島が用いた三変の略筮法、そして三枚の硬貨を使う銭筮（コイン法）です。所要時間だけでなく、出る確率の分布も異なります。")),
+        `<table class="tbl"><thead><tr><th>${t("Method", "方法", "方法")}</th><th>${t("Steps", "步骤", "手順")}</th><th>${t("Moving lines", "动爻数", "動爻の数")}</th><th>${t("Probability", "概率分布", "確率分布")}</th></tr></thead><tbody>` +
+        `<tr><td>${t("18-change stalks", "大衍十八变", "本筮法（十八変）")}</td><td>${t("18 splits (~15 min)", "十八变（约15分钟）", "十八変（約15分）")}</td><td>0–6</td><td>${t("6: 1/16, 7: 5/16, 8: 7/16, 9: 3/16", "老阴1/16 · 少阳5/16 · 少阴7/16 · 老阳3/16", "六1/16・七5/16・八7/16・九3/16")}</td></tr>` +
+        `<tr><td>${t("Takashima 3-change", "高岛三变略筮", "高島流略筮（三変）")}</td><td>${t("3 splits (~1 min)", "三变（约1分钟）", "三変（約1分）")}</td><td>${t("Always 1", "恒为 1 爻", "必ず 1 爻")}</td><td>${t("Uniform 1/384 per hexagram-line", "384 种卦爻均等（各 1/384）", "384通りが均等（各 1/384）")}</td></tr>` +
+        `<tr><td>${t("Three coins", "金钱卦（三枚铜钱）", "銭筮（コイン3枚）")}</td><td>${t("6 throws (~1 min)", "掷六次（约1分钟）", "6回振る（約1分）")}</td><td>0–6</td><td>${t("6: 1/8, 7: 3/8, 8: 3/8, 9: 1/8", "老阴1/8 · 少阳3/8 · 少阴3/8 · 老阳1/8", "六1/8・七3/8・八3/8・九1/8")}</td></tr></tbody></table>`,
+        `<h2>${t("Why Takashima preferred the 3-change method", "高岛为何推崇三变略筮", "なぜ高島は略筮法を勧めたのか")}</h2>`,
+        p(t("In classical 18-change yarrow casting, getting three or four moving lines at once forces you to juggle conflicting texts. Takashima’s 3-change method yields <b>one hexagram and one moving line</b> every time, giving a single focal point. At the same time, splitting 49 physical or virtual stalks preserves the unhurried attention that coin-tossing often loses.",
+          "十八变或金钱卦若一次出三四个动爻，初读者往往无所适从。高岛略筮法每次恒得<b>一卦一动爻</b>，焦点明确；同时保留了分四十九策的收心过程，比抛硬币更易静气。",
+          "本筮法やコイン法では動爻が複数出ることがあり、解釈が散漫になりがちです。略筮法は常に<b>一卦一動爻</b>に定まるため焦点がぶれず、かつ四十九本の筮竹を分ける所作が集中を保ちます。")),
+        castLink(lang, t("Practice the 3-change stalk split", "练习三变分筮竹", "三変の略筮法を試してみる")),
+      ].join("");
+    case "ten-wings":
+      return [
+        p(t("The <i>Zhouyi</i> consists of two layers: the ancient core text (the 64 judgments and 384 line texts) and the <b>Ten Wings</b> (十翼, <i>Shiyi</i>), seven classical commentaries compiled later that explain how the core text works. Takashima quotes them constantly.",
+          "《周易》分为两层：上古的经文（六十四卦卦辞与三百八十四爻爻辞），以及后世汇编的<b>《十翼》</b>（七种传文，其中三种各分上下，共十篇）。高岛原注中随处可见对《十翼》的引用。",
+          "『周易』は、古い経文（六十四卦の卦辞と三百八十四爻の爻辞）と、それを解説するために編まれた七種十篇の古典注釈<b>『十翼』</b>の二層から成ります。高島の解説も『十翼』を頻繁に引用します。")),
+        `<table class="tbl"><thead><tr><th>${t("Wing", "篇名", "篇名")}</th><th>${t("Role", "作用", "役割")}</th></tr></thead><tbody>` +
+        `<tr><td>${t("Tuanzhuan (彖传, 2 parts)", "《彖传》上下", "『彖伝』上下")}</td><td>${t("Explains each hexagram’s judgment via trigram structure and line positions.", "从卦体与爻位解释全卦卦辞。", "卦の構造と爻位から卦辞を読み解く。")}</td></tr>` +
+        `<tr><td>${t("Xiangzhuan (象传, 2 parts)", "《象传》上下（大象·小象）", "『象伝』上下（大象・小象）")}</td><td>${t("Big Image draws ethical lessons from the two trigrams; Small Image glosses each line.", "大象言君子以之修身，小象逐爻释义。", "大象は上下卦から処世を説き、小象は各爻を注する。")}</td></tr>` +
+        `<tr><td>${t("Xici (系辞, 2 parts)", "《系辞》上下", "『繋辞伝』上下")}</td><td>${t("Philosophy of change, yin/yang, and how the 50-stalk ritual works.", "总论易道、阴阳变化与大衍之数。", "易の哲学、陰陽論、筮竹の原理を説く。")}</td></tr>` +
+        `<tr><td>${t("Wenyan (文言)", "《文言》", "『文言伝』")}</td><td>${t("Extended commentary on Hexagrams 1 (Qian) and 2 (Kun).", "专释乾、坤两卦。", "乾・坤の二卦を詳しく解説する。")}</td></tr>` +
+        `<tr><td>${t("Shuogua (说卦)", "《说卦》", "『説卦伝』")}</td><td>${t("Catalogues the images, qualities, animals, and body parts of the eight trigrams.", "列举八卦卦德与万物取象。", "八卦の性質・動物・身体などの象をまとめる。")}</td></tr>` +
+        `<tr><td>${t("Xugua & Zagua (序卦·杂卦)", "《序卦》《杂卦》", "『序卦伝』『雑卦伝』")}</td><td>${t("Explains the sequence of the 64 hexagrams and pairs them by contrast.", "说明六十四卦排列次序与两两对比。", "六十四卦の配列順と対照的な意味を述べる。")}</td></tr></tbody></table>`,
+        p(t(`When you see <code>彖曰</code> or <code>象曰</code> inside Takashima’s commentary, he is quoting the <i>Tuan</i> or <i>Xiang</i> Wing directly before adding his own Meiji-era reading. Reading those quotes alongside ${L(lang, "how-to-read-the-text")} makes the classical structure transparent.`,
+          `读高岛原注时，凡见「彖曰」「象曰」，便是直接引用《彖传》《象传》，随后才是高岛自己的发挥。结合${L(lang, "how-to-read-the-text")}一起看，经与传的层次便一目了然。`,
+          `高島の注に「彖曰」「象曰」と出たら、『彖伝』『象伝』の引用です。そのあとに高島自身の解釈が続きます。${L(lang, "how-to-read-the-text")}とあわせて読むと、古典の層がはっきり見えてきます。`)),
+        castLink(lang, t("Cast a hexagram and trace its commentaries", "起一卦，对照经传来读", "一卦立てて、経文と伝を辿ってみましょう")),
+      ].join("");
+    case "common-mistakes":
+      return [
+        p(t("Most confusion when starting with the <i>I Ching</i> comes not from the classical Chinese, but from how people approach the cast itself. Here are five habits worth avoiding.",
+          "初学《周易》起卦，真正的障碍往往不在文言字句，而在起卦与读卦时的五个习惯。避开它们，整套方法会清晰得多。",
+          "易経の起卦でつまずく原因の多くは、漢文の難しさではなく、占うときの姿勢や手順にあります。次の五つを避けるだけで、読み方がぐっと明確になります。")),
+        `<ol class="points">`,
+        `<li>${t("<b>Re-casting the same question.</b> Casting twice because you disliked the first hexagram breaks the premise of one matter, one cast. Sit with the first result.",
+          "<b>同一件事反复起卦。</b>不满意第一卦再起一次，违背了“一事一占”的原则。尊重第一次的结果。",
+          "<b>同じ事柄で何度も引き直す。</b>最初の卦が気に入らないからと引き直すのは「一事一占」に反します。最初の一卦と向き合ってください。")}</li>`,
+        `<li>${t("<b>Reading 吉 and 凶 as a yes/no verdict.</b> They describe the tendency of a situation, not a guaranteed outcome. Always check the condition attached to the line.",
+          "<b>把吉凶当成简单的“能成/不能成”。</b>吉凶说的是处境之势，不是死判决；一定要看爻辞里附带的条件。",
+          "<b>吉・凶を「成功・失敗」の二択で読む。</b>吉凶は状況の傾きであり、確定した予言ではありません。必ず爻辞の条件を読みます。")}</li>`,
+        `<li>${t("<b>Jumping straight to the changed hexagram.</b> In Takashima’s method, the moving line of the original hexagram is primary; the changed hexagram is background context.",
+          "<b>跳过本卦直接看之卦。</b>高岛略筮法以本卦动爻为主，之卦只是背景与趋势参照。",
+          "<b>本卦を飛ばして之卦だけ読む。</b>高島流では本卦の動爻が主であり、之卦は背景・成り行きとして参照します。")}</li>`,
+        `<li>${t(`<b>Ignoring line position.</b> A line’s meaning changes sharply depending on whether it is central (lines 2 or 5) or in its proper place. See ${L(lang, "lines-and-positions")}.`,
+          `<b>忽略爻位与应与。</b>同一阳爻居二位与居五位意义大不相同，务必结合当位、得中与有应来看（见${L(lang, "lines-and-positions")}）。`,
+          `<b>爻の位を無視する。</b>同じ陽爻でも二爻と五爻では立場が違います。当位・中・応（${L(lang, "lines-and-positions")}）を必ず確認しましょう。`)}</li>`,
+        `<li>${t(`<b>Never revisiting your readings.</b> Without a record, you cannot learn how a hexagram’s imagery played out in real life. Use the on-device <a href="/${lang}/#journal">reading journal</a> to jot a brief note and revisit it weeks later.`,
+          `<b>起完不记、事后不复盘。</b>没有记录，就无法体会卦象如何在现实中展开。可以用本站的<a href="/${lang}/#journal">本地卦录</a>随手记一句，几周后再回头看。`,
+          `<b>記録を残さず振り返らない。</b>記録がなければ、卦の象が現実でどう現れたか学べません。端末内だけの<a href="/${lang}/#journal">占いの記録</a>に一言メモを残し、数週間後に見直してみてください。`)}</li></ol>`,
+        castLink(lang, t("Cast with these five points in mind", "记住这五点，现在起一卦", "この五点を意識して一卦立ててみる")),
+      ].join("");
+    default:
+      return "";
+  }
+}
+
 const DESC: Record<string, Record<Lang, string>> = {
 
   "reading-a-hexagram": { en: "Yin and yang lines, reading from the bottom, the two trigrams, line names like 六五, and what to read after a cast.", zh: "阴爻阳爻、自下而上、上下卦、爻题与起卦后读什么。", hant: "陰爻陽爻、自下而上、上下卦、爻題與起卦後讀什麼。", ja: "陰爻・陽爻、下から読むこと、上下卦、爻の名前、起卦後に読むもの。" },
@@ -494,6 +582,10 @@ const DESC: Record<string, Record<Lang, string>> = {
   "worked-example": { en: "Takashima’s own cast (21, 22, 16 → Meng, line 5 → Huan) taken apart stalk by stalk, read in full, with practice casts and the common mistakes.", zh: "把高岛本人占例（21、22、16 → 蒙卦五爻动 → 之涣）一策一策拆开，完整读一遍，附练习与常见错误。", hant: "把高島本人占例（21、22、16 → 蒙卦五爻動 → 之渙）一策一策拆開，完整讀一遍，附練習與常見錯誤。", ja: "高島自身の占例（21・22・16 → 蒙・五爻動 → 之卦は渙）を筮竹一本ずつ分解し、読み通す。練習とよくある間違いつき。" },
   "how-to-read-the-text": { en: "The verdict vocabulary of the Zhouyi — 吉, 凶, 厉, 悔, 吝, 咎 — and a four-step way to read any judgment or line text, with two lines read through.", zh: "《周易》断语词汇——吉、凶、厉、悔、吝、咎——与四步读法，附两条爻辞的完整走查。", hant: "《周易》斷語詞彙——吉、凶、厲、悔、吝、咎——與四步讀法，附兩條爻辭的完整走查。", ja: "易経の経文（卦辞・爻辞）の読み方を、断語の語彙（吉・凶・厲・悔・吝・咎）と四歩の読み方で解説。二つの爻辞を実際に読み通します。" },
   "related-hexagrams": { en: "Inverse, opposite and nuclear hexagrams, with examples.", zh: "综卦、错卦、互卦及其示例。", hant: "綜卦、錯卦、互卦及其示例。", ja: "綜卦・錯卦・互卦とその例。" },
+  "takashima-donsho": { en: "Who Takashima Donshō was, why his Meiji-era Ekidan pairs classic commentary with 500+ recorded cases, and how to read it today.", zh: "高岛呑象生平与明治实业背景、《増補高島易断》何以兼收经注与五百占例，以及今人如何读。", hant: "高島呑象生平與明治實業背景、《增補高島易斷》何以兼收經注與五百占例，以及今人如何讀。", ja: "高島呑象の人物像と明治の実業的背景、『増補高島易断』が経文と五百超の占例を併載する理由と現代的な読み方。" },
+  "yarrow-vs-coins": { en: "Compare 18-change yarrow stalks, Takashima’s 3-change method, and three coins: steps, moving-line counts, and exact probabilities.", zh: "对比大衍十八变、高岛三变略筮法与金钱卦：步骤、动爻数与数学概率分布。", hant: "對比大衍十八變、高島三變略筮法與金錢卦：步驟、動爻數與數學概率分布。", ja: "本筮法（十八変）・高島流略筮法（三変）・銭筮（コイン3枚）の手順、動爻数、確率分布を比較。" },
+  "ten-wings": { en: "A practical guide to the Ten Wings (Tuan, Xiang, Xici, Wenyan, Shuogua, Xugua, Zagua) and how Takashima quotes them.", zh: "《十翼》七种传文（彖、象、系辞、文言、说卦、序卦、杂卦）的作用，以及高岛原注如何引用它们。", hant: "《十翼》七種傳文（彖、象、繫辭、文言、說卦、序卦、雜卦）的作用，以及高島原注如何引用它們。", ja: "『十翼』（彖伝・象伝・繋辞伝・文言伝・説卦伝・序卦伝・雑卦伝）の役割と、高島の注での引用の読み方。" },
+  "common-mistakes": { en: "Five common mistakes when casting the I Ching — re-casting, reading 吉/凶 as prophecy, skipping the main hexagram, ignoring position, and not keeping a journal.", zh: "初学起卦常犯的五个错误：一事再占、把吉凶当预言、跳过本卦、忽略爻位与不记卦录。", hant: "初學起卦常犯的五個錯誤：一事再占、把吉凶當預言、跳過本卦、忽略爻位與不記卦錄。", ja: "易経の起卦で初心者が陥りやすい五つの誤り：引き直し、吉凶の予言視、本卦飛ばし、爻位の見落とし、記録不足。" },
 };
 
 // Search-result titles for pages whose query wording differs from the on-page
@@ -509,7 +601,13 @@ export function learnPage(lang: Lang, slug: string) {
   const next = i < LEARN.length - 1 ? `<a rel="next" href="${learnPath(lang, LEARN[i + 1])}">${esc(learnTitle(lang, LEARN[i + 1]))} →</a>` : "";
   const title = SEO_TITLE[slug]?.[lang] ?? learnTitle(lang, slug);
   const description = DESC[slug][lang];
-  const rawBody = `<article class="learn"><p class="kicker">${esc({ en: "Learn", zh: "入门", hant: "入門", ja: "入門" }[lang])} · ${i + 1}/${LEARN.length}</p><h1>${esc(learnTitle(lang, slug))}</h1>${body(lang, slug)}<nav class="prevnext">${prev}${next}</nav></article>`;
+  const meta = {
+    en: "I Ching · Takashima Method Study Guide · Updated 2026-12-22",
+    zh: "周易 · 高岛略筮研读指南 · 更新于 2026-12-22",
+    hant: "周易 · 高島略筮研讀指南 · 更新於 2026-12-22",
+    ja: "易経 · 高島流略筮 学習ガイド · 更新 2026-12-22",
+  }[lang];
+  const rawBody = `<article class="learn"><p class="kicker">${esc({ en: "Learn", zh: "入门", hant: "入門", ja: "入門" }[lang])} · ${i + 1}/${LEARN.length}</p><h1>${esc(learnTitle(lang, slug))}</h1><p class="muted small article-meta">${esc(meta)}</p>${body(lang, slug)}<nav class="prevnext">${prev}${next}</nav></article>`;
   return lang === "hant"
     ? { title: toHant(title), description: toHant(description), body: toHant(rawBody) }
     : { title, description, body: rawBody };

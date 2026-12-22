@@ -133,3 +133,38 @@ test("pages load GA4 gtag.js directly without GTM and scripts dispatch via gtag"
     assert.match(src, /window\.gtag\("event", event, params\)/);
   }
 });
+
+test("AdSense script loads only on editorial pages while meta verification stays everywhere", async () => {
+  for (const p of ["/en/learn/takashima-donsho", "/en/hexagram/4-meng", "/en/trigram/qian"]) {
+    const html = route(p, ORIGIN)!;
+    assert.match(html, /name="google-adsense-account" content="ca-pub-2386768377934520"/);
+    assert.match(html, /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/);
+  }
+  for (const p of ["/en/hexagrams", "/en/trigrams", "/en/privacy", "/en/contact", "/en/hexagram/4-meng/line-5"]) {
+    const html = route(p, ORIGIN)!;
+    assert.match(html, /name="google-adsense-account" content="ca-pub-2386768377934520"/);
+    assert.doesNotMatch(html, /adsbygoogle\.js/);
+  }
+  const landingRes = await worker.fetch(new Request("https://takashima-iching.com/en/"), MOCK_ENV as any, MOCK_CTX);
+  const landingHtml = await landingRes.text();
+  assert.match(landingHtml, /name="google-adsense-account" content="ca-pub-2386768377934520"/);
+  assert.doesNotMatch(landingHtml, /adsbygoogle\.js/);
+});
+
+test("en/ja pages do not embed raw Chinese tk-zh blocks and hexagramPage omits templated FAQ", () => {
+  for (const p of ["/en/hexagram/27-yi", "/ja/hexagram/27-yi", "/en/hexagram/27-yi/line-1", "/ja/hexagram/27-yi/line-1"]) {
+    const html = route(p, ORIGIN)!;
+    assert.doesNotMatch(html, /class="tk-zh"/);
+    assert.doesNotMatch(html, /class="faq"/);
+  }
+});
+
+test("new study guides render substantial original content in all 4 languages", () => {
+  for (const slug of ["takashima-donsho", "yarrow-vs-coins", "ten-wings", "common-mistakes"]) {
+    for (const lang of ["en", "zh", "hant", "ja"] as const) {
+      const html = route(`/${lang}/learn/${slug}`, ORIGIN)!;
+      assert.ok(html && html.length > 1500, `${lang}/learn/${slug} too short`);
+      assert.match(html, /class="muted small article-meta"/);
+    }
+  }
+});

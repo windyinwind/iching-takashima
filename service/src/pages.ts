@@ -166,6 +166,7 @@ export const GA4_HEAD = `<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-J1JRVQT2LY"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-J1JRVQT2LY');</script>`;
 
+export const ADSENSE_META = `<meta name="google-adsense-account" content="ca-pub-2386768377934520">`;
 export const ADSENSE_HEAD = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2386768377934520" crossorigin="anonymous"></script>`;
 
 // --- advertising ------------------------------------------------------------
@@ -184,7 +185,7 @@ export function adUnit(slot: string, format = "auto") {
 
 // --- shell ------------------------------------------------------------------
 
-type Meta = { lang: Lang; title: string; description: string; path: (l: Lang) => string; og?: string; jsonld?: unknown; origin: string; side?: SideCtx };
+type Meta = { lang: Lang; title: string; description: string; path: (l: Lang) => string; og?: string; jsonld?: unknown; origin: string; side?: SideCtx; ads?: boolean };
 
 export function sideScripts(lang: Lang) {
   return `<script type="application/json" id="hexdata">${JSON.stringify(hexData(lang)).replace(/</g, "\\u003c")}</script><script type="module" src="/explore.js"></script>`;
@@ -206,7 +207,8 @@ function shell(m: Meta, body: string) {
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${og}">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css">
 ${GA4_HEAD}
-${ADSENSE_HEAD}
+${ADSENSE_META}
+${m.ads ? ADSENSE_HEAD : ""}
 ${m.jsonld ? `<script type="application/ld+json">${JSON.stringify(m.jsonld).replace(/</g, "\\u003c")}</script>` : ""}
 </head><body>
 <header class="top"><a class="brand" href="/${m.lang}/">${esc(w.site)}</a><nav class="langs pages" aria-label="Language">${langs}</nav></header>
@@ -282,8 +284,9 @@ function takashimaBlock(lang: Lang, n: number, key: string) {
     ? `<h4>${esc(w.cases)}</h4>${cases.map((c: any) => c.text.map((t: string) => `<p${zl}>${esc(t)}</p>`).join("")).join("")}`
     : "";
   const extra = zhanHtml + casesHtml;
+  const zhHref = key === "judgment" || key === "yong" ? hexPath("zh", n) : linePath("zh", n, Number(key));
   const extraHtml = !extra ? "" : isZh ? extra
-    : `<details class="tk-zh"><summary>${esc(w.zhSummary(zhan.length, cases.length))}</summary>${extra}</details>`;
+    : `<p class="muted small"><a href="${zhHref}" hreflang="zh-Hans">${esc(w.zhSummary(zhan.length, cases.length))}</a></p>`;
   return `<section class="tk"><h3>${esc(w.takashima)}</h3>${note}${paras.map((p: string) => `<p${lp}>${esc(p)}</p>`).join("")}${extraHtml}<p class="muted small"><a href="${TEMPLATE}" rel="noopener">${esc(w.tkFull)}</a></p></section>`;
 }
 
@@ -498,7 +501,6 @@ ${adUnit(AD_SLOT_INARTICLE)}
 ${[5, 4, 3, 2, 1, 0].map((p) => lineSection(lang, n, p)).join("")}
 ${yong}
 ${pageCta(lang, n)}
-${faqSection(lang, n)}
 ${workbuddyNote(lang)}
 ${adUnit(AD_SLOT_DISPLAY)}
 <nav class="prevnext">${n > 1 ? `<a rel="prev" href="${hexPath(lang, n - 1)}">← ${esc(w.prev)}: ${esc(hexShort(lang, n - 1))}</a>` : "<span></span>"}${n < 64 ? `<a rel="next" href="${hexPath(lang, n + 1)}">${esc(w.next)}: ${esc(hexShort(lang, n + 1))} →</a>` : ""}</nav>
@@ -506,15 +508,8 @@ ${lang === "en" ? `<p class="muted small">${esc(w.legge)}</p>` : ""}
 </article>`;
   const title = hexTitle(lang, n);
   return shell({
-    lang, origin, title: lang === "en" ? `${title} · I Ching` : lang === "ja" ? `${jaName(n)} 第${n}卦 · 易経 · 高島流略筮` : `${title} · ${w.site}`, description: descFor(lang, n), path: (l) => hexPath(l, n), og: `/og/${n}.png`, side: { n },
-    jsonld: {
-      "@context": "https://schema.org",
-      "@graph": [
-        articleJsonLd(lang, origin, title, [[w.all, `/${lang}/hexagrams`], [title, hexPath(lang, n)]]),
-        { "@type": "FAQPage", inLanguage: htmlLang(lang),
-          mainEntity: hexFaq(lang, n).map(({ q, aText }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: aText } })) },
-      ],
-    },
+    lang, origin, title: lang === "en" ? `${title} · I Ching` : lang === "ja" ? `${jaName(n)} 第${n}卦 · 易経 · 高島流略筮` : `${title} · ${w.site}`, description: descFor(lang, n), path: (l) => hexPath(l, n), og: `/og/${n}.png`, side: { n }, ads: true,
+    jsonld: articleJsonLd(lang, origin, title, [[w.all, `/${lang}/hexagrams`], [title, hexPath(lang, n)]]),
   }, body);
 }
 
@@ -656,7 +651,7 @@ ${shuoguaSection(lang, t)}
 <h2>${esc(w.asLower)}</h2><ol class="grid">${asLower.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("")}</ol>
 <h2>${esc(w.asUpper)}</h2><ol class="grid">${asUpper.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("")}</ol>`;
   return shell({
-    lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/trigram/${slug}`, description: `${title}: ${info}`, side: { trigram: t },
+    lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/trigram/${slug}`, description: `${title}: ${info}`, side: { trigram: t }, ads: true,
     jsonld: articleJsonLd(lang, origin, title, [[w.trigrams, `/${lang}/trigrams`], [title, `/${lang}/trigram/${slug}`]]),
   }, body);
 }
@@ -711,7 +706,7 @@ export function route(path: string, origin: string): string | null {
   if (lm) {
     const lang = lm[1] as Lang, pg = learnPage(lang, lm[2]);
     return pg && shell({
-      lang, origin, title: `${pg.title} · ${W[lang].site}`, description: pg.description, path: (l) => learnPath(l, lm[2]), side: { learn: lm[2] },
+      lang, origin, title: `${pg.title} · ${W[lang].site}`, description: pg.description, path: (l) => learnPath(l, lm[2]), side: { learn: lm[2] }, ads: true,
       jsonld: articleJsonLd(lang, origin, pg.title, [[W[lang].learn, learnPath(lang, LEARN[0])], [pg.title, learnPath(lang, lm[2])]]),
     }, pg.body.replace('<nav class="prevnext">', `${adUnit(AD_SLOT_INARTICLE)}<nav class="prevnext">`));
   }
