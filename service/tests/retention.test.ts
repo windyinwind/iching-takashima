@@ -117,3 +117,19 @@ test("app.js implements iching_journal_v1 without sending note text to analytics
     assert.doesNotMatch(call, /\bnote\b|\bquery\b/);
   }
 });
+
+test("pages load GA4 gtag.js directly without GTM and scripts dispatch via gtag", async () => {
+  const hexHtml = route("/en/hexagram/4-meng", ORIGIN)!;
+  assert.match(hexHtml, /https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-J1JRVQT2LY/);
+  assert.doesNotMatch(hexHtml, /GTM-PK39VX5W/);
+
+  const landingRes = await worker.fetch(new Request("https://takashima-iching.com/en/"), MOCK_ENV as any, MOCK_CTX);
+  const landingHtml = await landingRes.text();
+  assert.match(landingHtml, /https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-J1JRVQT2LY/);
+  assert.doesNotMatch(landingHtml, /GTM-PK39VX5W/);
+
+  for (const file of ["app.js", "explore.js"]) {
+    const src = readFileSync(`${ROOT}/service/public/${file}`, "utf8");
+    assert.match(src, /window\.gtag\("event", event, params\)/);
+  }
+});

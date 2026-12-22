@@ -1,7 +1,8 @@
-// Analytics: events go to the GTM dataLayer; GTM forwards them to GA4.
+// Analytics: events go directly to GA4 via gtag.js (G-J1JRVQT2LY).
 function track(event, params = {}) {
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({ event, ...params });
+  if (typeof window.gtag !== "function") window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag("event", event, params);
 }
 
 document.addEventListener("click", (ev) => {

@@ -2,7 +2,7 @@
 import * as engine from "./engine/index.ts";
 import { mcp } from "./mcp.ts";
 import { retryIn, apiTooMany, mcpTooMany } from "./guardrail.ts";
-import { LANGS, type Lang, castLinks, htmlLang, route, sideScripts, sitemap, W, GTM_HEAD, GTM_NOSCRIPT, ADSENSE_HEAD } from "./pages.ts";
+import { LANGS, type Lang, castLinks, htmlLang, route, sideScripts, sitemap, W, GA4_HEAD, ADSENSE_HEAD } from "./pages.ts";
 import { leftSidebar, rightSidebar } from "./learn.ts";
 import { infoLinks } from "./info.ts";
 
@@ -137,7 +137,7 @@ async function landing(req: Request, env: Env, l: Lang, origin: string, noindex:
     description: meta.description,
   })}</script>`;
   const head = [
-    GTM_HEAD,
+    GA4_HEAD,
     ADSENSE_HEAD,
     `<link rel="canonical" href="${origin}/${l}/">`,
     ...LANGS.map((x) => `<link rel="alternate" hreflang="${htmlLang(x)}" href="${origin}/${x}/">`),
@@ -166,7 +166,7 @@ async function landing(req: Request, env: Env, l: Lang, origin: string, noindex:
       e.after(`${rightSidebar(l, {})}</div>`, { html: true });
     } })
     .on("footer", { element: (e) => { e.append(`<p class="small">${infoLinks(l)}</p>`, { html: true }); } })
-    .on("body", { element: (e) => { e.prepend(GTM_NOSCRIPT, { html: true }); e.append(sideScripts(l), { html: true }); } })
+    .on("body", { element: (e) => { e.append(sideScripts(l), { html: true }); } })
     .transform(new Response(page.body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": noindex ? "no-store" : "public, max-age=3600", ...hstsHeader(origin) } }));
 }
 
