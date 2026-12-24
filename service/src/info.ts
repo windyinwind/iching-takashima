@@ -7,10 +7,8 @@ export const INFO = ["about", "ai", "contact", "privacy", "terms"] as const;
 export type InfoSlug = (typeof INFO)[number];
 export const infoPath = (lang: Lang, slug: InfoSlug) => `/${lang}/${slug}`;
 
-const REPO = "https://github.com/windyinwind/iching-takashima";
-const ISSUES = `${REPO}/issues`;
-const BOT = "https://x.ai/bot/1UcfT98mXBGBnDMaoGtG2";
-const UPDATED = { en: "Last updated: 21 December 2026", zh: "最后更新：2026 年 12 月 21 日", hant: "最後更新：2026 年 12 月 21 日", ja: "最終更新：2026年12月21日" };
+const ISSUES = "https://github.com/windyinwind/iching-takashima/issues";
+const UPDATED = { en: "Last updated: 24 December 2026", zh: "最后更新：2026 年 12 月 24 日", hant: "最後更新：2026 年 12 月 24 日", ja: "最終更新：2026年12月24日" };
 
 export const INFO_TITLES: Record<InfoSlug, Record<Lang, string>> = {
   about: { en: "About this site", zh: "关于本站", hant: "關於本站", ja: "このサイトについて" },
@@ -22,10 +20,10 @@ export const INFO_TITLES: Record<InfoSlug, Record<Lang, string>> = {
 
 const DESCRIPTIONS: Record<InfoSlug, Record<Lang, string>> = {
   ai: {
-    en: "Cast and read with Takashima's method inside Claude, ChatGPT, Grok, Cursor and other AI assistants: a free MCP server, a ready-made prompt and the open-source skill.",
-    zh: "在 Claude、ChatGPT、Grok、Cursor 等 AI 助手里按高岛略筮法起卦读卦：免费 MCP 服务、现成提示词与开源技能包。",
-    hant: "在 Claude、ChatGPT、Grok、Cursor 等 AI 助手裡按高島略筮法起卦讀卦：免費 MCP 服務、現成提示詞與開源技能包。",
-    ja: "Claude・ChatGPT・Grok・Cursor などの AI アシスタントで高島流略筮法の起卦と読卦を：無料 MCP サーバー、そのまま使えるプロンプト、オープンソースのスキル。",
+    en: "Cast and read with Takashima's method inside Claude, ChatGPT, Grok, Cursor and other AI assistants: a free MCP server and a ready-made prompt.",
+    zh: "在 Claude、ChatGPT、Grok、Cursor 等 AI 助手里按高岛略筮法起卦读卦：免费 MCP 服务与现成提示词。",
+    hant: "在 Claude、ChatGPT、Grok、Cursor 等 AI 助手裡按高島略筮法起卦讀卦：免費 MCP 服務與現成提示詞。",
+    ja: "Claude・ChatGPT・Grok・Cursor などの AI アシスタントで高島流略筮法の起卦と読卦を：無料 MCP サーバーと、そのまま使えるプロンプト。",
   },
   about: {
     en: "What this I Ching site is, where its texts come from, and how the Takashima method of casting works here.",
@@ -69,9 +67,7 @@ const aboutZh = (o: string, l: "zh" | "hant") => `
 <p>如发现经文或译文有误，请${a(`/${l}/contact`, "告诉我们")}。</p>
 <h2>其他用法</h2>
 <ul>
-<li>${a(BOT, "Grok Bot")}：在对话中陪你起卦、读卦。</li>
 <li>免费的 MCP 服务（供 AI 助手使用）：<code>${o}/mcp</code>，以及 JSON API。</li>
-<li>起卦引擎开源（MIT 许可），见 ${a(REPO, "GitHub")}。</li>
 </ul>
 <h2>为什么做这个网站</h2>
 <p>我是一个对《周易》感兴趣、仍在学习中的个人开发者。读高岛呑象的《増補高島易断》时，我发现他的略筮法简洁、每一步都可以验证，而书中五百多则占例让经文变得具体可感。网上却很难找到一个能亲手起卦、又能对照原文与高岛注一起读的地方。</p>
@@ -82,7 +78,7 @@ const contactZh = (l: "zh" | "hant") => `
 <p>报告程序问题、经文错字、译文误读汉文，或询问本站相关事宜，请${a(ISSUES, "在 GitHub 提交 issue")}。需要一个免费的 GitHub 账号；issue 是公开的，请勿填写个人信息。</p>
 <p>指正经文或译文时，请附上页面地址（或卦与爻），并说明你认为应当如何。</p>
 <h2>关于具体卦的解读</h2>
-<p>本站不为个人解卦。想把一卦细细谈开，可以用 ${a(BOT, "Grok Bot")}，或读${a(`/${l}/learn/reading-a-hexagram`, "入门")}各篇。</p>
+<p>本站不为个人解卦。想自己细细读一卦，可以看${a(`/${l}/learn/reading-a-hexagram`, "入门")}各篇。</p>
 <h2>隐私相关</h2>
 <p>本站不设账号，也不保存起卦记录（见${a(`/${l}/privacy`, "隐私政策")}），通常并无关于你的数据。如有隐私方面的问题，请提交 issue，只需写明希望私下联系。</p>`;
 
@@ -102,8 +98,8 @@ const privacyZh = (l: "zh" | "hant") => `
 <p>“分享”链接把卦象写在链接里，拿到链接的人都能看到这一卦。</p>
 <h2>浏览器中</h2>
 <p>本站在浏览器的本地存储中记住你选的语言，以及你主动存入“我的卦录”的起卦记录与个人随记；切换语言时，会在会话存储中暂存未完成的起卦。这些数据全部只留在你的设备上，随时可以删除或清空，绝不上传。本站自身不设置 Cookie；Google Analytics 与 AdSense 可能设置上文所述的 Cookie。</p>
-<h2>API、MCP 服务与 Grok Bot</h2>
-<p>对 API 与 MCP 服务的请求，处理方式与页面请求相同，不作保存。${a(BOT, "Grok Bot")} 运行在 xAI 的服务上，适用 ${a("https://x.ai/legal/privacy-policy", "xAI 隐私政策")}。</p>
+<h2>API 与 MCP 服务</h2>
+<p>对 API 与 MCP 服务的请求，处理方式与页面请求相同，不作保存。</p>
 <h2>未成年人</h2>
 <p>本站不面向儿童，也不向任何人收集个人信息。</p>
 <h2>变更</h2>
@@ -120,7 +116,6 @@ const termsZh = (l: "zh" | "hant") => `
 <h2>内容</h2>
 <ul>
 <li>《周易》、Legge 1882 年英译与高岛原文均属公有领域。</li>
-<li>起卦引擎以 ${a(`${REPO}/blob/main/LICENSE`, "MIT 许可")} 开源。</li>
 <li>本站所作高岛注的英文、日文译文，以及本站撰写的说明文字，版权归本站所有。欢迎简短引用并附上链接。</li>
 </ul>
 <h2>免责</h2>
@@ -147,8 +142,6 @@ const promptZh = (o: string, l: "zh" | "hant") => `你是《周易》研读助�
 
 const aiZh = (o: string, l: "zh" | "hant") => `
 <p>本站的起卦引擎可以接进你常用的 AI 助手：在对话里起卦，每一步都看得见，同一输入处处得出同一卦。下面几种方式都免费。</p>
-<h2>直接用：Grok Bot</h2>
-<p>不用任何设置，打开 ${a(BOT, "Grok Bot")} 就能在对话中起卦、读卦。</p>
 <h2>接入 MCP 服务（Claude、ChatGPT、Cursor 等）</h2>
 <p>支持 MCP 的 AI 助手，加上这个地址即可，无需账号或密钥：</p>
 ${pre(`${o}/mcp`)}
@@ -164,8 +157,6 @@ ${pre(MCP_JSON(o))}
 <h2>通用提示词</h2>
 <p>不支持 MCP 的 AI 助手，可以把下面这段提示词复制进对话开头，或设为自定义指令：</p>
 ${pre(promptZh(o, l))}
-<h2>开源技能包（GitHub）</h2>
-<p>起卦引擎与数据开源（MIT 许可），见 ${a(REPO, "GitHub 仓库")}。其中 <code>skills/zhouyi-lookup</code> 是一个零依赖的 Agent Skill（Python 命令行工具，离线可用），可以装进支持技能的 AI 编程助手；仓库说明里也有 Grok Build 插件的安装命令。</p>
 <h2>腾讯 WorkBuddy</h2>
 <p>在 WorkBuddy 专家市场搜索“周易卦源”：免费版可起卦并查经文与高岛原注；专业版另附高岛原注的逐条白话与逐卦导读。</p>
 <h2>边界</h2>
@@ -180,8 +171,6 @@ const promptEn = (o: string) => `You are an I Ching study companion. Guide me th
 
 const aiEn = (o: string) => `
 <p>The casting engine behind this site can run inside the AI assistant you already use: you cast in the conversation, every step is shown, and the same input gives the same hexagram everywhere. All of the options below are free.</p>
-<h2>Ready to use: Grok Bot</h2>
-<p>No setup: open the ${a(BOT, "Grok Bot")} and cast and read in conversation.</p>
 <h2>Connect the MCP server (Claude, ChatGPT, Cursor and others)</h2>
 <p>Any assistant that supports MCP can use this address. No account or key is needed:</p>
 ${pre(`${o}/mcp`)}
@@ -197,8 +186,6 @@ ${pre(MCP_JSON(o))}
 <h2>A prompt for any assistant</h2>
 <p>For assistants without MCP, paste this at the start of a conversation or save it as custom instructions:</p>
 ${pre(promptEn(o))}
-<h2>Open-source skill (GitHub)</h2>
-<p>The engine and data are open source (MIT licence) in the ${a(REPO, "GitHub repository")}. Its <code>skills/zhouyi-lookup</code> folder is a zero-dependency Agent Skill (a Python command-line tool that works offline) for AI coding assistants that support skills; the README also has the install commands for the Grok Build plugin.</p>
 <h2>Tencent WorkBuddy</h2>
 <p>For Chinese-language users, search for “周易卦源” in the WorkBuddy expert marketplace: the free version casts and looks up the text and Takashima’s commentary; the Pro version adds a plain-Chinese rendering of the commentary, item by item, and a structural guide to each hexagram.</p>
 <h2>Boundaries</h2>
@@ -213,8 +200,6 @@ const promptJa = (o: string) => `あなたは易経の学習の相手です。�
 
 const aiJa = (o: string) => `
 <p>本サイトの起卦エンジンは、普段お使いの AI アシスタントの中でも動かせます。会話の中で卦を立て、すべての手順が見え、同じ入力からはどこでも同じ卦が得られます。以下はすべて無料です。</p>
-<h2>すぐ使える：Grok Bot</h2>
-<p>設定は不要です。${a(BOT, "Grok Bot")} を開けば、会話で卦を立てて読めます。</p>
 <h2>MCP サーバーに接続（Claude・ChatGPT・Cursor など）</h2>
 <p>MCP に対応した AI アシスタントなら、このアドレスを追加するだけです。アカウントやキーは不要です。</p>
 ${pre(`${o}/mcp`)}
@@ -230,8 +215,6 @@ ${pre(MCP_JSON(o))}
 <h2>どの AI でも使えるプロンプト</h2>
 <p>MCP に対応していない AI アシスタントでは、次のプロンプトを会話の最初に貼るか、カスタム指示に保存してください。</p>
 ${pre(promptJa(o))}
-<h2>オープンソースのスキル（GitHub）</h2>
-<p>エンジンとデータはオープンソース（MIT ライセンス）で ${a(REPO, "GitHub リポジトリ")} にあります。<code>skills/zhouyi-lookup</code> は依存関係のない Agent Skill（オフラインで動く Python のコマンドラインツール）で、スキル対応の AI コーディングアシスタントに組み込めます。README には Grok Build プラグインのインストール方法もあります。</p>
 <h2>境界</h2>
 <p>どのアシスタントで使っても決まりは同じです。何を占うかは尋ねず、予測をせず、引用には出典を示し、結論はあなたが下します。MCP サーバーへのリクエストはページへのリクエストと同じく扱い、保存しません。詳しくは${a("/ja/privacy", "プライバシーポリシー")}をご覧ください。</p>`;
 
@@ -257,9 +240,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <p>If you find a mistake in a text or a translation, please ${a("/en/contact", "tell us")}.</p>
 <h2>Other ways to use it</h2>
 <ul>
-<li>A ${a(BOT, "Grok Bot")} that casts and reads with you in conversation.</li>
 <li>A free MCP server for AI assistants at <code>${o}/mcp</code>, and a JSON API.</li>
-<li>The casting engine is open source (MIT licence) on ${a(REPO, "GitHub")}.</li>
 </ul>
 <h2>Why this site exists</h2>
 <p>I’m an independent developer with a long-standing interest in the I Ching, and still a student of it. Reading Takashima Donshō’s <em>Zōho Takashima Ekidan</em>, I was drawn to his short method — simple, and every step can be checked — and to the more than five hundred recorded cases that make the old text concrete. What I couldn’t find was one place to cast a hexagram by hand and then read the classic text and Takashima’s commentary side by side.</p>
@@ -281,9 +262,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <p>経文や翻訳の誤りにお気づきの際は${a("/ja/contact", "お知らせください")}。</p>
 <h2>ほかの使い方</h2>
 <ul>
-<li>会話で卦を立てて読む ${a(BOT, "Grok Bot")}。</li>
 <li>AI アシスタント向けの無料 MCP サーバー <code>${o}/mcp</code> と JSON API。</li>
-<li>起卦エンジンはオープンソース（MIT ライセンス）で ${a(REPO, "GitHub")} にあります。</li>
 </ul>
 <h2>このサイトをつくった理由</h2>
 <p>私は易経に関心を持ち、いまも学び続けている個人の開発者です。高島呑象の『増補高島易断』を読み、どの手順も確かめられる簡潔な略筮法と、経文を具体的にしてくれる五百を超える占例に惹かれました。けれども、自分の手で卦を立て、原文と高島の解釈を並べて読める場所はなかなか見つかりませんでした。</p>
@@ -295,7 +274,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <p>For a bug, a wrong character in a text, a translation that misreads the Chinese, or a question about the site, ${a(ISSUES, "open an issue on GitHub")}. You need a free GitHub account, and issues are public, so please don’t include personal details.</p>
 <p>When you report a text or translation problem, include the page address (or the hexagram and line) and what you think it should say.</p>
 <h2>Questions about a reading</h2>
-<p>This site doesn’t interpret readings for individuals. To talk a reading through, try the ${a(BOT, "Grok Bot")}, or the ${a("/en/learn/reading-a-hexagram", "Learn")} pages.</p>
+<p>This site doesn’t interpret readings for individuals. To work through a reading yourself, start with the ${a("/en/learn/reading-a-hexagram", "Learn")} pages.</p>
 <h2>Privacy requests</h2>
 <p>The site keeps no accounts and stores no casts (see the ${a("/en/privacy", "privacy policy")}), so there is usually nothing held about you. If you have a privacy question, open an issue and say only that you would like to be contacted privately.</p>`,
     zh: () => contactZh("zh"),
@@ -304,7 +283,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <p>不具合、経文の誤字、漢文を読み誤った翻訳、サイトについてのご質問は、${a(ISSUES, "GitHub の issue")} でお寄せください。無料の GitHub アカウントが必要です。issue は公開されるため、個人情報は書かないでください。</p>
 <p>経文や翻訳のご指摘には、ページのアドレス（または卦と爻）と、正しいと思われる内容を添えてください。</p>
 <h2>個別の卦の読み方について</h2>
-<p>このサイトでは個人の占断はしていません。卦について対話しながら考えたいときは ${a(BOT, "Grok Bot")} を、または${a("/ja/learn/reading-a-hexagram", "入門")}のページをご覧ください。</p>
+<p>このサイトでは個人の占断はしていません。ご自分で卦を読み解くには、${a("/ja/learn/reading-a-hexagram", "入門")}のページをご覧ください。</p>
 <h2>プライバシーに関するご依頼</h2>
 <p>本サイトにはアカウントがなく、起卦の記録も保存しません（${a("/ja/privacy", "プライバシーポリシー")}参照）。そのため通常、お客様について保有している情報はありません。ご質問がある場合は、非公開での連絡を希望する旨だけを issue に書いてください。</p>`,
   },
@@ -325,8 +304,8 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <p>A “share” link carries the cast in the link itself. Anyone you give the link to can see that cast.</p>
 <h2>In your browser</h2>
 <p>The site remembers your language choice, along with any readings and private notes you save to your reading journal, in your browser’s local storage; it also briefly keeps an unfinished cast in session storage while you switch language. None of this leaves your device, and you can delete individual entries or clear everything at any time in your browser settings. The site itself sets no cookies; Google Analytics and AdSense may set the cookies described above.</p>
-<h2>API, MCP server and Grok Bot</h2>
-<p>Requests to the API and the MCP server are handled in the same way as page requests and are not stored. The ${a(BOT, "Grok Bot")} runs on xAI’s service, under ${a("https://x.ai/legal/privacy-policy", "xAI’s privacy policy")}.</p>
+<h2>API and MCP server</h2>
+<p>Requests to the API and the MCP server are handled in the same way as page requests and are not stored.</p>
 <h2>Children</h2>
 <p>The site is not aimed at children and collects no personal information from anyone.</p>
 <h2>Changes</h2>
@@ -351,8 +330,8 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <p>「共有」リンクには卦がリンク自体に含まれます。リンクを受け取った人は誰でもその卦を見られます。</p>
 <h2>ブラウザ内</h2>
 <p>選んだ言語や、記録機能に保存した卦と個人のメモはブラウザのローカルストレージに保存されます。また、言語を切り替える間だけ途中の起卦をセッションストレージに一時保存します。いずれも端末の外には出ず、いつでも個別に削除したりブラウザの設定で消去したりできます。本サイト自体は Cookie を使いませんが、Google Analytics と AdSense が上記の Cookie を設定する場合があります。</p>
-<h2>API・MCP サーバー・Grok Bot</h2>
-<p>API と MCP サーバーへのリクエストはページと同じ扱いで、保存しません。${a(BOT, "Grok Bot")} は xAI のサービス上で動き、${a("https://x.ai/legal/privacy-policy", "xAI のプライバシーポリシー")}が適用されます。</p>
+<h2>API・MCP サーバー</h2>
+<p>API と MCP サーバーへのリクエストはページと同じ扱いで、保存しません。</p>
 <h2>お子さまについて</h2>
 <p>本サイトは子ども向けではなく、どなたからも個人情報を収集しません。</p>
 <h2>変更</h2>
@@ -370,7 +349,6 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <h2>Content</h2>
 <ul>
 <li>The <em>Zhouyi</em>, Legge’s 1882 translation and Takashima’s original text are in the public domain.</li>
-<li>The casting engine is open source under the ${a(`${REPO}/blob/main/LICENSE`, "MIT licence")}.</li>
 <li>The site’s own English and Japanese renderings of Takashima’s commentary, and its written explanations, belong to the site. Short quotations with a link back are welcome.</li>
 </ul>
 <h2>No warranty</h2>
@@ -388,7 +366,6 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
 <h2>コンテンツ</h2>
 <ul>
 <li>『周易』、Legge の1882年英訳、高島の原文はパブリックドメインです。</li>
-<li>起卦エンジンは ${a(`${REPO}/blob/main/LICENSE`, "MIT ライセンス")} のオープンソースです。</li>
 <li>本サイトが作成した高島の解釈の英訳・和訳と解説文の権利は本サイトに帰属します。リンクを添えた短い引用は歓迎します。</li>
 </ul>
 <h2>免責</h2>

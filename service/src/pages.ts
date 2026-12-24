@@ -3,6 +3,7 @@
 import { HEXAGRAMS, LEGGE, LINE_MEANING, PLAIN, TAKASHIMA, T, TRAD } from "./engine/data.ts";
 import { SYMBOLS, getByLines, getByNumber, lineLabel, linesOf } from "./engine/core.ts";
 import { toHant, toHantHtml } from "./engine/hant.ts";
+import essaysJson from "./essays.json" with { type: "json" };
 import excerptsJson from "./generated/excerpts.json" with { type: "json" };
 import { LEARN, type SideCtx, hexData, learnPage, learnPath, learnTitle, leftSidebar, relations, rightSidebar } from "./learn.ts";
 import { INFO, infoLinks, infoPage, infoPath } from "./info.ts";
@@ -12,13 +13,13 @@ export const LANGS: Lang[] = ["en", "zh", "hant", "ja"];
 export const htmlLang = (l: Lang) => (l === "zh" ? "zh-Hans" : l === "hant" ? "zh-Hant" : l);
 const zhKey = (l: Lang): "en" | "zh" | "ja" => (l === "hant" ? "zh" : l);
 const EXCERPTS: any = excerptsJson;
+const ESSAYS: Record<string, Record<"en" | "zh" | "ja", { title: string; body: string[] }>> = essaysJson;
 // Left out of public pages, as in the API, MCP server and CLI (see compliance.md).
 const SENSITIVE_TOPICS = new Set<string>(T.sensitive_topics);
 const SENSITIVE_TAGS = new Set<string>(T.sensitive_tags);
 const ORDER = ["乾", "兑", "离", "震", "巽", "坎", "艮", "坤"];
 const TRIGRAM_SLUG: Record<string, string> = { "乾": "qian", "兑": "dui", "离": "li", "震": "zhen", "巽": "xun", "坎": "kan", "艮": "gen", "坤": "kun" };
 const SLUG_TRIGRAM = Object.fromEntries(Object.entries(TRIGRAM_SLUG).map(([k, v]) => [v, k]));
-const TEMPLATE = "https://x.ai/bot/1UcfT98mXBGBnDMaoGtG2";
 
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ascii = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
@@ -35,52 +36,52 @@ export const W = {
     site: "I Ching · Takashima Method", learn: "Learn", all: "All 64 hexagrams", trigrams: "The eight trigrams", cast: "Cast a hexagram",
     judgment: "The judgment", lines: "The six lines", line: (p: number) => `Line ${p + 1}`, original: "Original text",
     lower: "Lower (inner) trigram", upper: "Upper (outer) trigram", changesTo: "If this line moves, it changes to",
-    takashima: "From Takashima's commentary", tkFull: "Read your own cast with Takashima's method, step by step: the Grok Bot.",
+    takashima: "From Takashima's commentary",
     zhan: "By topic, from Takashima", cases: "Recorded cases",
     zhSummary: (z: number, c: number) => `Takashima’s readings by topic${c ? " and recorded cases" : ""}, in the original Chinese`,
     tkZhOnly: "Takashima’s commentary in the Chinese text.",
     legge: "English: James Legge, The Yî King (1882), public domain.", prev: "Previous", next: "Next",
     structure: "Structure", asLower: "As the lower trigram", asUpper: "As the upper trigram",
     plain: "In plain language", plainNote: "A modern, plain-language retelling of the classic commentary. It explains the text; it is not a prediction about your situation.",
-    askBot: "Ask the Grok Bot about this", noPredict: "A study tool for the classic text. It makes no predictions; the decision is yours.",
+    noPredict: "A study tool for the classic text. It makes no predictions; the decision is yours.",
     yongLabel: "All lines moving",
   },
   zh: {
     site: "周易 · 高岛略筮", learn: "入门", all: "六十四卦", trigrams: "八卦", cast: "起一卦",
     judgment: "卦辞", lines: "六爻", line: (p: number) => `第 ${p + 1} 爻`, original: "原文",
     lower: "下卦（内卦）", upper: "上卦（外卦）", changesTo: "此爻动则变为",
-    takashima: "高岛原书", tkFull: "自己起卦、按高岛法逐步占断：见 Grok Bot。", tkZhOnly: "",
+    takashima: "高岛原书", tkZhOnly: "",
     zhan: "分事占断", cases: "占例", zhSummary: (_z: number, _c: number) => "",
     legge: "", prev: "上一卦", next: "下一卦",
     structure: "象数结构", asLower: "为下卦", asUpper: "为上卦",
     plain: "白话", plainNote: "把经文与义理用现代白话讲一遍，帮你读懂原文，不是对你所占事项的判断。",
-    askBot: "问 Grok Bot", noPredict: "经文与义理的检索工具，不作预测，结论在你。",
+    noPredict: "经文与义理的检索工具，不作预测，结论在你。",
     yongLabel: "六爻皆动",
   },
   hant: {
     site: "周易 · 高島略筮", learn: "入門", all: "六十四卦", trigrams: "八卦", cast: "起一卦",
     judgment: "卦辭", lines: "六爻", line: (p: number) => `第 ${p + 1} 爻`, original: "原文",
     lower: "下卦（內卦）", upper: "上卦（外卦）", changesTo: "此爻動則變為",
-    takashima: "高島原書", tkFull: "自己起卦、按高島法逐步占斷：見 Grok Bot。", tkZhOnly: "",
+    takashima: "高島原書", tkZhOnly: "",
     zhan: "分事占斷", cases: "占例", zhSummary: (_z: number, _c: number) => "",
     legge: "", prev: "上一卦", next: "下一卦",
     structure: "象數結構", asLower: "為下卦", asUpper: "為上卦",
     plain: "白話", plainNote: "把經文與義理用現代白話講一遍，幫你讀懂原文，不是對你所占事項的判斷。",
-    askBot: "問 Grok Bot", noPredict: "經文與義理的檢索工具，不作預測，結論在你。",
+    noPredict: "經文與義理的檢索工具，不作預測，結論在你。",
     yongLabel: "六爻皆動",
   },
   ja: {
     site: "易経 · 高島流略筮", learn: "入門", all: "六十四卦一覧", trigrams: "八卦", cast: "卦を立てる",
     judgment: "卦辞", lines: "六爻", line: (p: number) => `${["初", "二", "三", "四", "五", "上"][p]}爻`, original: "原文",
     lower: "下卦（内卦）", upper: "上卦（外卦）", changesTo: "この爻が動けば之卦は",
-    takashima: "高島の解釈", tkFull: "自分の卦を高島流で一歩ずつ読むなら Grok Bot で。",
+    takashima: "高島の解釈",
     zhan: "事項別の占断", cases: "占例",
     zhSummary: (_z: number, c: number) => `高島の事項別占断${c ? "と占例" : ""}（漢文原文）`,
     tkZhOnly: "高島の解釈は漢文テキストのまま掲げます。",
     legge: "", prev: "前の卦", next: "次の卦",
     structure: "卦の構造", asLower: "下卦として", asUpper: "上卦として",
     plain: "平易な解説", plainNote: "経文と義理を現代のやさしい言葉で言い換えたものです。原文を読む手助けであり、あなたの事項に対する予言ではありません。",
-    askBot: "Grok Bot に聞く", noPredict: "経文を調べるための道具です。予言はしません。結論はご自身で。",
+    noPredict: "経文を調べるための道具です。予言はしません。結論はご自身で。",
     yongLabel: "六爻すべて動く",
   },
 };
@@ -185,7 +186,7 @@ export function adUnit(slot: string, format = "auto") {
 
 // --- shell ------------------------------------------------------------------
 
-type Meta = { lang: Lang; title: string; description: string; path: (l: Lang) => string; og?: string; jsonld?: unknown; origin: string; side?: SideCtx; ads?: boolean };
+type Meta = { lang: Lang; title: string; description: string; path: (l: Lang) => string; og?: string; jsonld?: unknown; origin: string; side?: SideCtx; ads?: boolean; noindex?: boolean };
 
 export function sideScripts(lang: Lang) {
   return `<script type="application/json" id="hexdata">${JSON.stringify(hexData(lang)).replace(/</g, "\\u003c")}</script><script type="module" src="/explore.js"></script>`;
@@ -201,7 +202,7 @@ function shell(m: Meta, body: string) {
   const out = `<!doctype html><html lang="${htmlLang(m.lang)}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(m.title)}</title><meta name="description" content="${esc(m.description)}">
-<link rel="canonical" href="${url}">${alt}
+${m.noindex ? `<meta name="robots" content="noindex, follow">\n` : ""}<link rel="canonical" href="${url}">${alt}
 <meta property="og:type" content="article"><meta property="og:title" content="${esc(m.title)}"><meta property="og:description" content="${esc(m.description)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${og}">
@@ -215,7 +216,7 @@ ${m.jsonld ? `<script type="application/ld+json">${JSON.stringify(m.jsonld).repl
 <nav class="crumbs"><a href="/${m.lang}/hexagrams">${esc(w.all)}</a> · <a href="/${m.lang}/trigrams">${esc(w.trigrams)}</a> · <a href="${learnPath(m.lang, LEARN[0])}">${esc(w.learn)}</a> · <a class="cta" href="/${m.lang}/">${esc(w.cast)}</a></nav>
 <div class="layout">${leftSidebar(m.lang, m.side ?? {})}<main class="doc">${body}</main>${rightSidebar(m.lang, m.side ?? {})}</div>
 ${sideScripts(m.lang)}
-<footer><p>${esc(w.noPredict)}</p><p class="small"><a href="${TEMPLATE}" rel="noopener">${esc(w.askBot)}</a> · <a href="https://github.com/windyinwind/iching-takashima" rel="noopener">GitHub</a></p><p class="small">${infoLinks(m.lang)}</p></footer>
+<footer><p>${esc(w.noPredict)}</p><p class="small">${infoLinks(m.lang)}</p></footer>
 </body></html>`;
   return m.lang === "hant" ? toHantHtml(out) : out;
 }
@@ -287,7 +288,7 @@ function takashimaBlock(lang: Lang, n: number, key: string) {
   const zhHref = key === "judgment" || key === "yong" ? hexPath("zh", n) : linePath("zh", n, Number(key));
   const extraHtml = !extra ? "" : isZh ? extra
     : `<p class="muted small"><a href="${zhHref}" hreflang="zh-Hans">${esc(w.zhSummary(zhan.length, cases.length))}</a></p>`;
-  return `<section class="tk"><h3>${esc(w.takashima)}</h3>${note}${paras.map((p: string) => `<p${lp}>${esc(p)}</p>`).join("")}${extraHtml}<p class="muted small"><a href="${TEMPLATE}" rel="noopener">${esc(w.tkFull)}</a></p></section>`;
+  return `<section class="tk"><h3>${esc(w.takashima)}</h3>${note}${paras.map((p: string) => `<p${lp}>${esc(p)}</p>`).join("")}${extraHtml}</section>`;
 }
 
 // WorkBuddy 专家市场上的同名专家：只在中文页面出现（平台面向中文用户），
@@ -299,16 +300,11 @@ function workbuddyNote(lang: Lang): string {
 }
 
 // 人话版：64 卦 + 384 爻的现代白话转写，三语各自成文，与取象/义理原文并列展示。
-// The disclaimer is identical on every block, so embedded line sections on a hexagram
-// page omit it (note=false): it otherwise repeated seven times on one page.
-function plainBlock(lang: Lang, kind: "hex" | "line", n: number, p?: number, note = true): string {
-  const k = zhKey(lang);
-  const text = kind === "hex"
-    ? PLAIN.hexagrams[String(n)]?.[k]
-    : PLAIN.lines[`${n}-${p}`]?.[k];
+function plainBlock(lang: Lang, n: number, p: number): string {
+  const text = PLAIN.lines[`${n}-${p}`]?.[zhKey(lang)];
   if (!text) return "";
   const w = W[lang];
-  return `<section class="plain"><h3>${esc(w.plain)}</h3><p>${esc(text)}</p>${note ? `<p class="muted small">${esc(w.plainNote)}</p>` : ""}</section>`;
+  return `<section class="plain"><h3>${esc(w.plain)}</h3><p>${esc(text)}</p><p class="muted small">${esc(w.plainNote)}</p></section>`;
 }
 
 function changedPreview(lang: Lang, ch: number) {
@@ -371,9 +367,9 @@ function lineSection(lang: Lang, n: number, p: number, { heading = "h3", link = 
   return `<section class="line" id="line-${p + 1}">
 <${heading}>${link ? `<a href="${linePath(lang, n, p)}">${esc(title)}</a>` : esc(title)}</${heading}>
 <div class="line-head">${figure(lines, { hl: [p], label: `${hexTitle(lang, n)}, ${title}` })}<div>${lineText(lang, n, p)}</div></div>
-<p class="facts">${facts(lang, n, p).map((f) => esc(f)).join(" ")}</p>
-${meaning ? `<p>${esc(meaning.x)}</p><p>${esc(meaning.l)}</p>` : ""}
-${plainBlock(lang, "line", n, p, heading === "h1")}
+${heading === "h1" ? `<p class="facts">${facts(lang, n, p).map((f) => esc(f)).join(" ")}</p>` : ""}
+${meaning && heading === "h1" ? `<p>${esc(meaning.x)}</p><p>${esc(meaning.l)}</p>` : ""}
+${heading === "h1" ? plainBlock(lang, n, p) : `<p>${esc(PLAIN.lines[`${n}-${p}`]?.[zhKey(lang)])}</p>`}
 <p class="changes">${esc(w.changesTo)} ${hLink(lang, ch, [p])}</p>
 ${heading === "h1" ? changedPreview(lang, ch) : ""}
 ${heading === "h1" ? takashimaBlock(lang, n, String(p)) : ""}
@@ -382,11 +378,14 @@ ${heading === "h1" ? takashimaBlock(lang, n, String(p)) : ""}
 
 // --- pages ------------------------------------------------------------------
 
-function descFor(lang: Lang, n: number) {
-  const h = getByNumber(n);
-  if (lang === "en") return `${hexTitle("en", n)}: ${T.trigram_en[h.upper][1]} over ${T.trigram_en[h.lower][1]}. Judgment and six lines in Legge's translation, each drawn and explained, with Takashima's commentary.`;
-  if (lang === "ja") return `${hexTitle("ja", n)}の卦辞・爻辞（原文）、六爻それぞれの図と構造、高島呑象の解釈。上卦${T.trigram_ja[h.upper][0]}・下卦${T.trigram_ja[h.lower][0]}。`;
-  return `${h.name}卦（第${n}卦），上${h.upper}下${h.lower}：卦辞、六爻爻辞与逐爻图解、义理，附高岛呑象《増補高島易断》原注。`;
+const descFor = (lang: Lang, n: number) => essayDesc(lang, hexTitle(lang, n), n);
+
+/** Search description from a page's essay: page title, essay title, then the opening. */
+function essayDesc(lang: Lang, title: string, key: number | string) {
+  const e = essayOf(lang, key);
+  const en = lang === "en";
+  const head = `${title}${en ? ": " : "："}${e.title}${en ? (/[.?!]$/.test(e.title) ? " " : ". ") : "。"}`;
+  return head + clip(essayPlain(lang, e.body[0]), (en ? 158 : 110) - head.length);
 }
 
 export // legge.json stores 用九/用六 as one string, not a list, so joining it directly
@@ -396,69 +395,16 @@ function leggeYong(n: number): string {
   return Array.isArray(v) ? v.join(" ") : (v ?? "");
 }
 
-// --- hexagram FAQ -------------------------------------------------------------
-// Questions and answers generated only from the site's own data: the judgment text, the two
-// trigrams and their images, and the moving-line reading order taught on the Learn pages.
-const FAQ_HEADING: Record<Lang, string> = { en: "Frequently asked questions", zh: "常见问题", hant: "常見問題", ja: "よくある質問" };
+// --- hexagram essays -----------------------------------------------------------
+// One original essay per hexagram and per trigram (content/essays/*.txt, built by scripts/gen_essays.py), each
+// with its own subject. This is what makes the 64 pages differ in more than their data.
+export const essayOf = (lang: Lang, n: number | string) => ESSAYS[String(n)][zhKey(lang)];
+const essayPlain = (lang: Lang, t: string) => t.replace(/\[\[(\d+)\]\]/g, (_, m) => hexShort(lang, Number(m)));
 
-function hexFaq(lang: Lang, n: number): { q: string; aHtml: string; aText: string }[] {
-  const h = getByNumber(n);
-  const up = h.upper, lo = h.lower;
-  const ml = `<a href="${learnPath(lang, "moving-lines")}">${esc(learnTitle(lang, "moving-lines"))}</a>`;
-  const mlName = learnTitle(lang, "moving-lines");
-  if (lang === "en") {
-    const j = String(LEGGE[String(n)].judgment);
-    return [
-      { q: `What is I Ching hexagram ${n} (${T.hexagram_en[String(n)][0]}, ${h.name})?`,
-        aHtml: `${esc(hexTitle(lang, n))} is hexagram ${n} of the 64: ${esc(T.trigram_en[up][1])} over ${esc(T.trigram_en[lo][1])}. Its judgment, in James Legge’s translation, reads: “${esc(j)}”`,
-        aText: `${hexTitle(lang, n)} is hexagram ${n} of the 64: ${T.trigram_en[up][1]} over ${T.trigram_en[lo][1]}. Its judgment, in James Legge’s translation, reads: “${j}”` },
-      { q: `Which two trigrams form hexagram ${n}?`,
-        aHtml: `The upper (outer) trigram is ${esc(trigramTitle(lang, up))}, whose image is ${esc(T.trigram_en[up][1])}; the lower (inner) trigram is ${esc(trigramTitle(lang, lo))}, whose image is ${esc(T.trigram_en[lo][1])}.`,
-        aText: `The upper (outer) trigram is ${trigramTitle(lang, up)}, whose image is ${T.trigram_en[up][1]}; the lower (inner) trigram is ${trigramTitle(lang, lo)}, whose image is ${T.trigram_en[lo][1]}.` },
-      { q: `How is a moving line in hexagram ${n} read?`,
-        aHtml: `Read the moving line’s own text first — each line section on this page gives it — then look at the hexagram it changes into, linked under “${esc(W.en.changesTo)}”. See ${ml} for how moving lines and the changed hexagram work.`,
-        aText: `Read the moving line’s own text first — each line section on this page gives it — then look at the hexagram it changes into, linked under “${W.en.changesTo}”. See “${mlName}” for how moving lines and the changed hexagram work.` },
-    ];
-  }
-  if (lang === "ja") {
-    const j = String(TRAD[String(n)].judgment);
-    const name = T.hexagram_ja[String(n)][0];
-    return [
-      { q: `第${n}卦 ${name}とはどんな卦ですか？`,
-        aHtml: `${esc(hexTitle(lang, n))}は六十四卦の第${n}卦で、上卦は${esc(up)}、下卦は${esc(lo)}です。卦辞の原文は「${esc(j)}」。`,
-        aText: `${hexTitle(lang, n)}は六十四卦の第${n}卦で、上卦は${up}、下卦は${lo}です。卦辞の原文は「${j}」。` },
-      { q: `${name}を構成する二つの卦は何ですか？`,
-        aHtml: `上卦（外卦）は${esc(trigramTitle(lang, up))}で、象は${esc(T.trigram_ja[up][2])}。下卦（内卦）は${esc(trigramTitle(lang, lo))}で、象は${esc(T.trigram_ja[lo][2])}です。`,
-        aText: `上卦（外卦）は${trigramTitle(lang, up)}で、象は${T.trigram_ja[up][2]}。下卦（内卦）は${trigramTitle(lang, lo)}で、象は${T.trigram_ja[lo][2]}です。` },
-      { q: `${name}の動爻はどう読みますか？`,
-        aHtml: `まず本卦の動爻そのものの爻辞を読みます（このページの各爻の節にあります）。次に、その爻が変化してなる之卦を見ます（「${esc(W.ja.changesTo)}」のリンク先）。動爻と之卦の仕組みは${ml}を参照してください。`,
-        aText: `まず本卦の動爻そのものの爻辞を読みます（このページの各爻の節にあります）。次に、その爻が変化してなる之卦を見ます（「${W.ja.changesTo}」のリンク先）。動爻と之卦の仕組みは「${mlName}」を参照してください。` },
-    ];
-  }
-  const j = lang === "hant" ? TRAD[String(n)].judgment : h.judgment;
-  return [
-    { q: `第 ${n} 卦 ${h.name} 是什么卦？`,
-      aHtml: `${esc(h.name)}是六十四卦之第 ${n} 卦，上${esc(up)}下${esc(lo)}。卦辞原文：「${esc(j)}」`,
-      aText: `${h.name}是六十四卦之第 ${n} 卦，上${up}下${lo}。卦辞原文：「${j}」` },
-    { q: `${h.name} 由哪两个三画卦组成？`,
-      aHtml: `上卦（外卦）为 ${esc(up)} ${SYMBOLS[up]}，象${esc(T.nature[up])}；下卦（内卦）为 ${esc(lo)} ${SYMBOLS[lo]}，象${esc(T.nature[lo])}。`,
-      aText: `上卦（外卦）为 ${up} ${SYMBOLS[up]}，象${T.nature[up]}；下卦（内卦）为 ${lo} ${SYMBOLS[lo]}，象${T.nature[lo]}。` },
-    { q: `${h.name} 的动爻怎么读？`,
-      aHtml: `先读本卦动爻本身的爻辞（见本页各爻小节），再看该爻变化后所成的之卦（见各爻下「${esc(W[lang].changesTo)}」的链接）。动爻与之卦的原理见${ml}。`,
-      aText: `先读本卦动爻本身的爻辞（见本页各爻小节），再看该爻变化后所成的之卦（见各爻下「${W[lang].changesTo}」的链接）。动爻与之卦的原理见《${mlName}》。` },
-  ];
-}
-
-function faqSection(lang: Lang, n: number) {
-  return `<section class="faq"><h2>${esc(FAQ_HEADING[lang])}</h2>${hexFaq(lang, n).map(({ q, aHtml }) => `<h3>${esc(q)}</h3><p>${aHtml}</p>`).join("")}</section>`;
-}
-
-/** EN only: one factual sentence-summary of the hexagram, templated from its name, trigrams and Legge's judgment. */
-function inBrief(n: number) {
-  const h = getByNumber(n);
-  const [name, meaningWord] = T.hexagram_en[String(n)];
-  const first = String(LEGGE[String(n)].judgment).split(/(?<=[.!?])\s+/)[0];
-  return `<p class="brief"><b>In brief:</b> ${esc(name)} — “${esc(meaningWord)}” — is ${esc(T.trigram_en[h.upper][1])} over ${esc(T.trigram_en[h.lower][1])}. Legge translates its judgment: “${esc(first)}”</p>`;
+function essaySection(lang: Lang, n: number | string) {
+  const e = essayOf(lang, n);
+  const para = (t: string) => esc(t).replace(/\[\[(\d+)\]\]/g, (_, m) => `<a href="${hexPath(lang, Number(m))}">${esc(hexShort(lang, Number(m)))}</a>`);
+  return `<section class="essay"><h2>${esc(e.title)}</h2>${e.body.map((t) => `<p>${para(t)}</p>`).join("")}</section>`;
 }
 
 function articleJsonLd(lang: Lang, origin: string, headline: string, crumbs: [string, string][], type: "Article" | "CollectionPage" = "Article") {
@@ -482,7 +428,6 @@ function hexagramPage(lang: Lang, n: number, origin: string) {
   const w = W[lang];
   const h = getByNumber(n);
   const lines = linesOf(h);
-  const meaning = lang === "zh" || lang === "hant" ? T.hexagram_meaning[h.name] : "";
   const yong = h.yong
     ? `<section class="line" id="yong"><h3>${esc(h.yong.label)} · ${esc(w.yongLabel)}</h3><blockquote class="text">${esc(lang === "en" ? leggeYong(n) : lang === "hant" ? (TRAD[String(n)].yong ?? h.yong.text) : h.yong.text)}</blockquote>${takashimaBlock(lang, n, "yong")}</section>`
     : "";
@@ -492,9 +437,7 @@ function hexagramPage(lang: Lang, n: number, origin: string) {
 <div class="hero">${figure(lines, { label: hexTitle(lang, n) })}
 <div class="trigrams"><div><span class="muted small">${esc(w.upper)}</span>${tLink(lang, h.upper)}</div><div><span class="muted small">${esc(w.lower)}</span>${tLink(lang, h.lower)}</div></div></div>
 <h2>${esc(w.judgment)}</h2>${judgmentText(lang, n)}
-${lang === "en" ? inBrief(n) : ""}
-${meaning ? `<p>${esc(meaning)}</p>` : ""}
-${plainBlock(lang, "hex", n)}
+${essaySection(lang, n)}
 ${takashimaBlock(lang, n, "judgment")}
 ${adUnit(AD_SLOT_INARTICLE)}
 <h2>${esc(w.lines)}</h2>
@@ -531,6 +474,12 @@ function relatedLines(lang: Lang, n: number, p: number) {
     `<li><span class="muted small">${esc(label)}</span><a class="hexlink" href="${linePath(lang, m, p)}">${figure(linesOf(getByNumber(m)), { small: true, hl: [p], label: `${hexTitle(lang, m)}, ${W[lang].line(p)}` })}<span>${esc(hexShort(lang, m))} · ${esc(W[lang].line(p))}</span></a></li>`).join("");
   return lis ? `<nav class="rel-lines"><h2>${esc(t.head)}</h2><ul class="rel">${lis}</ul></nav>` : "";
 }
+
+/** The 384 line pages (×4 languages) share one layout and mostly short text, and drew almost no
+ *  search traffic (25 clicks site-wide in the 90 days to 2026-12-24). They stay online for readers
+ *  and cast links, but are kept out of the index and the sitemap so that the pages with original
+ *  writing represent the site. Set to true to index them again. */
+export const INDEX_LINE_PAGES: boolean = false;
 
 /** Trim to a word boundary under `max` characters so a search snippet ends cleanly. */
 const clip = (t: string, max: number) => {
@@ -573,12 +522,12 @@ ${adUnit(AD_SLOT_INARTICLE)}
     [hexTitle(lang, n), hexPath(lang, n)],
     [`${w.line(p)} ${label}`, linePath(lang, n, p)],
   ]);
-  return shell({ lang, origin, title: headTitle, description: desc, path: (l) => linePath(l, n, p), og: `/og/${n}.png`, side: { n, p }, jsonld }, body);
+  return shell({ lang, origin, title: headTitle, description: desc, path: (l) => linePath(l, n, p), og: `/og/${n}.png`, side: { n, p }, noindex: !INDEX_LINE_PAGES, jsonld }, body);
 }
 
 export function hexagramsIndex(lang: Lang, origin: string) {
   const w = W[lang];
-  const grid = HEXAGRAMS.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("");
+  const grid = HEXAGRAMS.map((h) => `<li>${hLink(lang, h.number)}<p class="small">${esc(essayOf(lang, h.number).title)}</p></li>`).join("");
   const title = lang === "en" ? "The 64 hexagrams of the I Ching" : lang === "ja" ? "易経 六十四卦一覧" : "周易六十四卦";
   return shell({ lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/hexagrams`,
     description: lang === "en" ? "All 64 I Ching hexagrams, each drawn line by line, with the judgment, the six lines and Takashima's commentary." :
@@ -647,11 +596,12 @@ export function trigramPage(lang: Lang, slug: string, origin: string) {
       : `象${T.nature[t]}，家人为${T.family[t]}，五行${T.elements[t]}，方位${T.directions[t]}，先天数 ${n}，动物象${T.creatures[t]}。`;
   const title = trigramTitle(lang, t);
   const body = `<h1>${esc(title)}</h1><div class="hero">${figure([...T.trigrams[t]], { label: title })}<p>${esc(info)}</p></div>
+${essaySection(lang, slug)}
 ${shuoguaSection(lang, t)}
 <h2>${esc(w.asLower)}</h2><ol class="grid">${asLower.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("")}</ol>
 <h2>${esc(w.asUpper)}</h2><ol class="grid">${asUpper.map((h) => `<li>${hLink(lang, h.number)}</li>`).join("")}</ol>`;
   return shell({
-    lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/trigram/${slug}`, description: `${title}: ${info}`, side: { trigram: t }, ads: true,
+    lang, origin, title: `${title} · ${w.site}`, path: (l) => `/${l}/trigram/${slug}`, description: essayDesc(lang, title, slug), side: { trigram: t }, ads: true,
     jsonld: articleJsonLd(lang, origin, title, [[w.trigrams, `/${lang}/trigrams`], [title, `/${lang}/trigram/${slug}`]]),
   }, body);
 }
@@ -666,7 +616,7 @@ export function trigramsIndex(lang: Lang, origin: string) {
 }
 
 /** Bump when page content or titles change, so Google knows to recrawl. */
-const SITEMAP_LASTMOD = "2026-12-18";
+const SITEMAP_LASTMOD = "2026-12-24";
 
 export function sitemap(origin: string) {
   const urls: string[] = [];
@@ -675,7 +625,7 @@ export function sitemap(origin: string) {
     for (const t of ORDER) urls.push(trigramPath(l, t));
     for (let n = 1; n <= 64; n++) {
       urls.push(hexPath(l, n));
-      for (let p = 0; p < 6; p++) urls.push(linePath(l, n, p));
+      if (INDEX_LINE_PAGES) for (let p = 0; p < 6; p++) urls.push(linePath(l, n, p));
     }
   }
   const altFor = (u: string) => {

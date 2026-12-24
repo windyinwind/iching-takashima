@@ -306,3 +306,7 @@ pre.copy code { font-size: inherit; word-break: inherit; }
   width: 100%; font: 15px/1.5 var(--sans); padding: 8px 10px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--card); color: var(--ink); resize: vertical;
 }
+
+.essay { margin: 26px 0 30px; }
+.essay p { line-height: 1.85; margin: 0 0 1em; }
+.grid li p.small { margin: 4px 0 0; }

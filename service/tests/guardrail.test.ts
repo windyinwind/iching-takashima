@@ -18,14 +18,14 @@ test("the window resets after it expires", () => {
   assert.equal(retryIn("b", T + 61_000), null);
 });
 
-test("api 429 carries Retry-After, no-store, CORS and the self-host pointer", async () => {
+test("api 429 carries Retry-After, no-store, CORS", async () => {
   const res = apiTooMany("zh", 30, { "Access-Control-Allow-Origin": "*" });
   assert.equal(res.status, 429);
   assert.equal(res.headers.get("Retry-After"), "30");
   assert.equal(res.headers.get("Cache-Control"), "no-store");
   const body: { error: string } = await res.json();
   assert.match(body.error, /请求过于频繁/);
-  assert.match(body.error, /github\.com\/windyinwind\/iching-takashima/);
+  assert.doesNotMatch(body.error, /github/);
 
   const hantRes = apiTooMany("hant", 30, { "Access-Control-Allow-Origin": "*" });
   assert.equal(hantRes.status, 429);
