@@ -5,11 +5,6 @@ function track(event, params = {}) {
   window.gtag("event", event, params);
 }
 
-document.addEventListener("click", (ev) => {
-  const a = ev.target.closest('a[href*="x.ai/bot"]');
-  if (a) track("grok_bot_click", { lang: document.documentElement.lang, page: location.pathname });
-});
-
 // Navigation behaviour: which onward links readers actually follow, so weak
 // pages can be fixed from evidence instead of guesses.
 const hexNumOf = (href) => {

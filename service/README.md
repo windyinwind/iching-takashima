@@ -22,3 +22,11 @@ npm run deploy    # wrangler deploy
 ```
 
 Static text (guides, names, sources, the lunar table) is exported from the Python modules into `src/engine/tables.json`; only logic and sentence templates are ported by hand, and `tests/parity.test.ts` runs `zy.py` as the reference.
+
+## Hexagram essays
+
+Each hexagram and trigram page leads with an original essay in English, Chinese and Japanese (Traditional Chinese is converted). Edit `content/essays/*.txt`, then run `python3 scripts/gen_essays.py` to rebuild `src/essays.json`; `npm test` fails if it is stale. The 384 line pages per language are `noindex` and left out of the sitemap (`INDEX_LINE_PAGES` in `src/pages.ts`).
+
+### Learn articles
+
+Nine of the twelve Learn articles live in `src/learn_articles.ts`, in Chinese, English and Japanese; Traditional Chinese is converted from the Chinese. The markup is described at the top of the file. Counts shown in tables are computed from the line texts, and `tests/learn-articles.test.ts` checks the ones quoted in the prose. After editing the Chinese, look over the `/hant/` page: words such as 占得 or 刻钟 convert wrongly and need rephrasing.

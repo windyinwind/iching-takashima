@@ -58,5 +58,5 @@ test("canonical host forces https origin even without cf-visitor redirect", asyn
 
 test("sitemap uses updated lastmod", () => {
   const xml = sitemap(ORIGIN);
-  assert.match(xml, /<lastmod>2026-12-18<\/lastmod>/);
+  assert.match(xml, /<lastmod>2026-12-24<\/lastmod>/);
 });

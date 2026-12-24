@@ -20,7 +20,7 @@ test("the casting funnel emits every step of the journey", () => {
 
 test("content pages emit navigation, CTA and scroll events", () => {
   for (const name of [
-    "learn_cast_cta_click", "scroll_depth", "grok_bot_click", "hexagram_built",
+    "learn_cast_cta_click", "scroll_depth", "hexagram_built",
     "line_page_click", "related_line_click", "changed_hexagram_click",
     "related_hexagram_click", "hexagram_table_click",
   ]) assert.ok(has(explore, name), `explore.js no longer emits ${name}`);
