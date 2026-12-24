@@ -9,7 +9,8 @@
     // while any record exists for the hostname (error 100117).
     { "pattern": "takashima-iching.com/*", "zone_name": "takashima-iching.com" }
   ],
-  "workers_dev": true,
+  "workers_dev": false,
+  "preview_urls": false,
   // Every page request that is not /api/ or /mcp redirects to this host, so the
   // workers.dev copy cannot be indexed as a second version of all 1884 pages.
   "vars": { "CANONICAL_HOST": "takashima-iching.com" },
