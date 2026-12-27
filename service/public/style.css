@@ -321,8 +321,9 @@ pre.copy code { font-size: inherit; word-break: inherit; }
 .almanac-month:hover b { color: var(--seal); }
 .almanac-do { margin: 0 0 22px; display: grid; gap: 8px; }
 .almanac-do div { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; padding: 10px 14px; background: var(--quote); border-radius: 10px; }
-.almanac-do dt { font-weight: 600; color: var(--seal); }
+.almanac-do dt { font-weight: 600; color: var(--ink); }
 .almanac-do dd { margin: 0; }
+@media (max-width: 520px) { .almanac-do div { grid-template-columns: 1fr; gap: 2px; } }
 .tone { display: inline-block; font: 600 12px/1 var(--sans); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: middle; }
 .tone.go { background: var(--seal); border-color: var(--seal); color: var(--seal-ink); }
 .tone.hold { border-color: var(--ink); color: var(--ink); }
