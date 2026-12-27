@@ -56,7 +56,7 @@ const a = (href: string, text: string) => `<a href="${href}"${href.startsWith("h
 const aboutZh = (o: string, l: "zh" | "hant") => `
 <p>本站是研读《周易》的工具。你可以按高岛呑象的略筮法亲手分筮起卦，每一步怎么分、怎么数都看得见，再读所得之卦的经文与高岛原注。</p>
 <h2>做什么，不做什么</h2>
-<p>本站展示方法与出处，不作预测，也不提供建议。卦对你的处境意味着什么，由你自己判断。</p>
+<p>本站展示起卦方法、经文与出处，也提供依卦而写的年运与月运解读。这些是传统占筮解读，供参考，不保证应验，也不能代替专业建议。卦对你的处境意味着什么，由你自己判断。</p>
 <h2>出处</h2>
 <ul>
 <li>《周易》经文及《十翼》传文。</li>
@@ -110,7 +110,7 @@ const privacyZh = (l: "zh" | "hant") => `
 const termsZh = (l: "zh" | "hant") => `
 <p class="muted">${UPDATED[l]}</p>
 <h2>研读工具，而非建议</h2>
-<p>本站呈现经典原文、注释与传统起卦方法，供研读与思考之用，不作预测。本站内容均不构成医疗、法律、财务或其他专业建议，你所作的决定由你自己负责。</p>
+<p>本站呈现经典原文、注释与传统起卦方法，供研读与思考之用。年运、月运等内容是传统占筮解读，不保证应验。本站内容均不构成医疗、法律、财务或其他专业建议，你所作的决定由你自己负责。</p>
 <h2>使用本站、API 与 MCP 服务</h2>
 <p>本站、JSON API 与 MCP 服务可以免费自由使用，包括接入你自己的应用和 AI 助手。请勿过量请求；为保证大家都能使用，自动化流量可能被限速或阻止。</p>
 <h2>内容</h2>
@@ -229,7 +229,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
     en: (o) => `
 <p>This site is a study tool for the <em>I Ching</em> (the <em>Book of Changes</em>, 周易). You can cast a hexagram by Takashima Donshō’s short method (略筮), splitting the stalks yourself and seeing every step, and then read the classic text and Takashima’s commentary for the result.</p>
 <h2>What it does and doesn’t do</h2>
-<p>It shows the method and the sources. It makes no predictions and gives no advice: what a reading means for your situation is your own judgment.</p>
+<p>It shows the casting method, the text and the sources, and it offers yearly and monthly readings written from the hexagrams. These are traditional readings for reference. They are not guaranteed to come true and do not replace professional advice. What a reading means for your situation is your own judgment.</p>
 <h2>Sources</h2>
 <ul>
 <li>The classic text of the <em>Zhouyi</em>, with the commentaries of the Ten Wings.</li>
@@ -251,7 +251,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
     ja: (o) => `
 <p>このサイトは『易経』（周易）を学ぶための道具です。高島呑象の略筮法で、筮竹を自分で分けて卦を立て、数え方から卦の成り立ちまでを一歩ずつ確かめたうえで、得た卦の経文と高島の解釈を読むことができます。</p>
 <h2>できること・しないこと</h2>
-<p>手順と出典を示します。予言や助言はしません。卦がご自身の状況に何を意味するかは、ご自身で判断してください。</p>
+<p>起卦の手順、経文、出典を示し、卦にもとづく年と月の運勢の解説も載せています。いずれも伝統的な占筮の解釈で、参考としてお読みいただくものです。的中を保証せず、専門家の助言に代わるものでもありません。卦がご自身の状況に何を意味するかは、ご自身で判断してください。</p>
 <h2>出典</h2>
 <ul>
 <li>『周易』の経文と十翼の伝。</li>
@@ -343,7 +343,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
     en: () => `
 <p class="muted">${UPDATED.en}</p>
 <h2>A study tool, not advice</h2>
-<p>This site presents a classic text, its commentaries and a traditional casting method for study and reflection. It makes no predictions. Nothing here is medical, legal, financial or other professional advice, and decisions you make are your own responsibility.</p>
+<p>This site presents a classic text, its commentaries and a traditional casting method for study and reflection. Yearly and monthly outlooks are traditional readings and are not guaranteed to come true. Nothing here is medical, legal, financial or other professional advice, and decisions you make are your own responsibility.</p>
 <h2>Using the site, API and MCP server</h2>
 <p>You may use the site, the JSON API and the MCP server freely and at no cost, including from your own apps and AI assistants. Please don’t overload them: automated traffic may be rate-limited or blocked to keep the service available for everyone.</p>
 <h2>Content</h2>
@@ -360,7 +360,7 @@ const BODY: Record<InfoSlug, Record<Lang, (origin: string) => string>> = {
     ja: () => `
 <p class="muted">${UPDATED.ja}</p>
 <h2>学習の道具であり、助言ではありません</h2>
-<p>本サイトは古典の経文・注釈と伝統的な起卦法を、学習と思索のために紹介するものです。予言はしません。医療・法律・金融その他の専門的な助言ではなく、ご自身の判断の責任はご自身にあります。</p>
+<p>本サイトは古典の経文・注釈と伝統的な起卦法を、学習と思索のために紹介するものです。年や月の運勢は伝統的な占筮の解釈であり、的中を保証しません。医療・法律・金融その他の専門的な助言ではなく、ご自身の判断の責任はご自身にあります。</p>
 <h2>サイト・API・MCP サーバーの利用</h2>
 <p>本サイト、JSON API、MCP サーバーは、ご自身のアプリや AI アシスタントからの利用も含め、無料で自由にお使いいただけます。過度な負荷はおやめください。サービスを皆さまが使えるよう、自動アクセスは制限・遮断する場合があります。</p>
 <h2>コンテンツ</h2>

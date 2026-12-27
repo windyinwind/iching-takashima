@@ -359,7 +359,7 @@ function howToReadTheText(lang: Lang): string {
       "<b>起卦ののち、どこで使うか。</b>卦辞、動爻、之卦の順に読みます――通しの実例は" + L(lang, "worked-example") + "にあります。高島の注に「彖曰」「象曰」とあれば、『彖伝』『象伝』――経文に付された最古の解釈層――を引いています。それらは、同じ絵と同じ断語を他の人が丁寧に読んだものとして読んでください。")),
     faq([
       qa(t("Do the verdict words predict my future?", "断语是在预测我的未来吗？", "断語は私の将来を予言していますか？"),
-        t("No. They name the quality of the situation depicted. The site’s standing rule holds here too: no predictions of its own, conclusions left to the reader.", "不是。断语描述的是象所画处境的性质。本站的立站之规在这里同样适用：不作任何预测，结论留给读者。", "いいえ。断語は描かれた状況の性質を述べるものです。このサイトの規則はここでも変わりません：予測をせず、結論を読む人に委ねます。")),
+        t("No. They name the quality of the situation depicted. Even in a yearly or monthly outlook they are a traditional reading, not a guarantee, and the conclusion stays with the reader.", "不是。断语描述的是象所画处境的性质。就算用在年运、月运里，它也只是传统解读，不保证应验，结论留给读者。", "いいえ。断語は描かれた状況の性質を述べるものです。年や月の運勢に用いる場合も伝統的な解釈であって保証ではなく、結論は読む人に委ねます。")),
       qa(t("Why do some verdicts come with conditions?", "为什么有的断语带条件？", "なぜ断語に条件が付くのですか？"),
         t("Because the classic teaches rather than decrees: 厉，无咎 — danger, yet no blame — means the way out is written into the line itself. The condition is the instruction.", "因为经文在教导，不在判决：厉，无咎——虽危可免——出路就写在爻辞里，条件本身就是教导。", "経文は断罪ではなく教えだからです。厲，无咎――危ういがとがなし――のように、出路は爻辞の中に書き込まれています。その条件こそが教えです。")),
       qa(t("Where can I see a line’s picture explained in more depth?", "想更深入看一爻的象，去哪里看？", "一爻の絵をもっと深く知りたいときは？"),

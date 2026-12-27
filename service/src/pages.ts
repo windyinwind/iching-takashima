@@ -6,6 +6,7 @@ import { toHant, toHantHtml } from "./engine/hant.ts";
 import essaysJson from "./essays.json" with { type: "json" };
 import excerptsJson from "./generated/excerpts.json" with { type: "json" };
 import { LEARN, type SideCtx, hexData, learnPage, learnPath, learnTitle, leftSidebar, relations, rightSidebar } from "./learn.ts";
+import { MONTHS, YEAR_ENTRY, almanacNav, almanacPage, almanacPath } from "./almanac.ts";
 import { INFO, infoLinks, infoPage, infoPath } from "./info.ts";
 
 export type Lang = "en" | "zh" | "hant" | "ja";
@@ -43,7 +44,7 @@ export const W = {
     legge: "English: James Legge, The Yî King (1882), public domain.", prev: "Previous", next: "Next",
     structure: "Structure", asLower: "As the lower trigram", asUpper: "As the upper trigram",
     plain: "In plain language", plainNote: "A modern, plain-language retelling of the classic commentary. It explains the text; it is not a prediction about your situation.",
-    noPredict: "A study tool for the classic text. It makes no predictions; the decision is yours.",
+    disclaimer: "Traditional I Ching readings, for reference only. Nothing here is guaranteed to come true; the decision is yours.",
     yongLabel: "All lines moving",
   },
   zh: {
@@ -55,7 +56,7 @@ export const W = {
     legge: "", prev: "上一卦", next: "下一卦",
     structure: "象数结构", asLower: "为下卦", asUpper: "为上卦",
     plain: "白话", plainNote: "把经文与义理用现代白话讲一遍，帮你读懂原文，不是对你所占事项的判断。",
-    noPredict: "经文与义理的检索工具，不作预测，结论在你。",
+    disclaimer: "传统占筮解读，供参考，不保证应验，结论在你。",
     yongLabel: "六爻皆动",
   },
   hant: {
@@ -67,7 +68,7 @@ export const W = {
     legge: "", prev: "上一卦", next: "下一卦",
     structure: "象數結構", asLower: "為下卦", asUpper: "為上卦",
     plain: "白話", plainNote: "把經文與義理用現代白話講一遍，幫你讀懂原文，不是對你所占事項的判斷。",
-    noPredict: "經文與義理的檢索工具，不作預測，結論在你。",
+    disclaimer: "傳統占筮解讀，供參考，不保證應驗，結論在你。",
     yongLabel: "六爻皆動",
   },
   ja: {
@@ -81,7 +82,7 @@ export const W = {
     legge: "", prev: "前の卦", next: "次の卦",
     structure: "卦の構造", asLower: "下卦として", asUpper: "上卦として",
     plain: "平易な解説", plainNote: "経文と義理を現代のやさしい言葉で言い換えたものです。原文を読む手助けであり、あなたの事項に対する予言ではありません。",
-    noPredict: "経文を調べるための道具です。予言はしません。結論はご自身で。",
+    disclaimer: "易経による伝統的な占筮の解説です。参考としてお読みください。的中を保証するものではなく、結論はご自身で。",
     yongLabel: "六爻すべて動く",
   },
 };
@@ -99,7 +100,7 @@ export function hexTitle(lang: Lang, n: number) {
 }
 /** Kanji name plus reading, e.g. 山雷頤（さんらいい）: the form Japanese searchers actually type. */
 const jaName = (n: number) => `${T.hexagram_ja[String(n)][0]}（${T.hexagram_ja[String(n)][1]}）`;
-const hexShort = (lang: Lang, n: number) =>
+export const hexShort = (lang: Lang, n: number) =>
   lang === "en" ? `${n} ${T.hexagram_en[String(n)][0]} ${getByNumber(n).name}` :
     lang === "ja" ? `${n} ${T.hexagram_ja[String(n)][0]}` :
     lang === "hant" ? toHant(`${n} ${getByNumber(n).name}`) : `${n} ${getByNumber(n).name}`;
@@ -213,17 +214,17 @@ ${m.ads ? ADSENSE_HEAD : ""}
 ${m.jsonld ? `<script type="application/ld+json">${JSON.stringify(m.jsonld).replace(/</g, "\\u003c")}</script>` : ""}
 </head><body>
 <header class="top"><a class="brand" href="/${m.lang}/">${esc(w.site)}</a><nav class="langs pages" aria-label="Language">${langs}</nav></header>
-<nav class="crumbs"><a href="/${m.lang}/hexagrams">${esc(w.all)}</a> · <a href="/${m.lang}/trigrams">${esc(w.trigrams)}</a> · <a href="${learnPath(m.lang, LEARN[0])}">${esc(w.learn)}</a> · <a class="cta" href="/${m.lang}/">${esc(w.cast)}</a></nav>
+<nav class="crumbs"><a href="/${m.lang}/hexagrams">${esc(w.all)}</a> · <a href="/${m.lang}/trigrams">${esc(w.trigrams)}</a> · <a href="${learnPath(m.lang, LEARN[0])}">${esc(w.learn)}</a> · <a href="${almanacPath(m.lang)}">${esc(almanacNav(m.lang))}</a> · <a class="cta" href="/${m.lang}/">${esc(w.cast)}</a></nav>
 <div class="layout">${leftSidebar(m.lang, m.side ?? {})}<main class="doc">${body}</main>${rightSidebar(m.lang, m.side ?? {})}</div>
 ${sideScripts(m.lang)}
-<footer><p>${esc(w.noPredict)}</p><p class="small">${infoLinks(m.lang)}</p></footer>
+<footer><p>${esc(w.disclaimer)}</p><p class="small">${infoLinks(m.lang)}</p></footer>
 </body></html>`;
   return m.lang === "hant" ? toHantHtml(out) : out;
 }
 
 const tLink = (lang: Lang, t: string) =>
   `<a class="tri" href="${trigramPath(lang, t)}">${figure([...T.trigrams[t]], { small: true, label: trigramTitle(lang, t) })}<span>${esc(trigramTitle(lang, t))}</span></a>`;
-const hLink = (lang: Lang, n: number, hl: number[] = []) =>
+export const hLink = (lang: Lang, n: number, hl: number[] = []) =>
   `<a class="hexlink" href="${hexPath(lang, n)}">${figure(linesOf(getByNumber(n)), { small: true, hl, label: hexTitle(lang, n) })}<span>${esc(hexShort(lang, n))}</span></a>`;
 
 function judgmentText(lang: Lang, n: number) {
@@ -234,7 +235,7 @@ function judgmentText(lang: Lang, n: number) {
   return `<blockquote class="text">${esc(h.judgment)}</blockquote>`;
 }
 
-function lineText(lang: Lang, n: number, p: number) {
+export function lineText(lang: Lang, n: number, p: number) {
   const h = getByNumber(n);
   const label = lineLabel(p, linesOf(h)[p] === 1);
   if (lang === "en") return `<blockquote class="text">${esc(LEGGE[String(n)].lines[p])}<div class="muted small" lang="zh">${esc(label)}：${esc(h.lines[p])}</div></blockquote>`;
@@ -616,12 +617,12 @@ export function trigramsIndex(lang: Lang, origin: string) {
 }
 
 /** Bump when page content or titles change, so Google knows to recrawl. */
-const SITEMAP_LASTMOD = "2026-12-24";
+const SITEMAP_LASTMOD = "2026-12-27";
 
 export function sitemap(origin: string) {
   const urls: string[] = [];
   for (const l of LANGS) {
-    urls.push(`/${l}/`, `/${l}/hexagrams`, `/${l}/trigrams`, ...LEARN.map((s) => learnPath(l, s)), ...INFO.map((s) => infoPath(l, s)));
+    urls.push(`/${l}/`, `/${l}/hexagrams`, `/${l}/trigrams`, almanacPath(l), ...MONTHS.map((_, i) => almanacPath(l, i + 1)), ...LEARN.map((s) => learnPath(l, s)), ...INFO.map((s) => infoPath(l, s)));
     for (const t of ORDER) urls.push(trigramPath(l, t));
     for (let n = 1; n <= 64; n++) {
       urls.push(hexPath(l, n));
@@ -651,7 +652,18 @@ export function castLinks(lang: Lang, origin: string, chain: any) {
   };
 }
 
-export function route(path: string, origin: string): string | null {
+export function route(path: string, origin: string, now = Date.now()): string | null {
+  const am = /^\/(en|zh|hant|ja)\/2027(?:\/(0[1-9]|1[0-2]))?$/.exec(path);
+  if (am) {
+    const lang = am[1] as Lang, month = am[2] ? Number(am[2]) : null;
+    const pg = almanacPage(lang, month, now)!;
+    const crumbs: [string, string][] = [[almanacNav(lang), almanacPath(lang)]];
+    if (month) crumbs.push([pg.title, almanacPath(lang, month)]);
+    return shell({
+      lang, origin, title: `${pg.title} · ${W[lang].site}`, description: pg.description, path: (l) => almanacPath(l, month ?? undefined), og: `/og/${(month ? MONTHS[month - 1] : YEAR_ENTRY).n}.png`, ads: true,
+      jsonld: articleJsonLd(lang, origin, pg.title, crumbs),
+    }, pg.body);
+  }
   const lm = /^\/(en|zh|hant|ja)\/learn\/([a-z-]+)$/.exec(path);
   if (lm) {
     const lang = lm[1] as Lang, pg = learnPage(lang, lm[2]);

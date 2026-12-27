@@ -5,6 +5,8 @@ import { retryIn, apiTooMany, mcpTooMany } from "./guardrail.ts";
 import { LANGS, type Lang, castLinks, htmlLang, route, sideScripts, sitemap, W, GA4_HEAD, ADSENSE_META } from "./pages.ts";
 import { leftSidebar, rightSidebar } from "./learn.ts";
 import { infoLinks } from "./info.ts";
+import { almanacStrip } from "./almanac.ts";
+import { toHant } from "./engine/hant.ts";
 
 type Env = { ASSETS: { fetch: (req: Request | string) => Promise<Response> }; CANONICAL_HOST?: string };
 
@@ -80,13 +82,13 @@ const STARTROW: Record<Lang, { cast: string; example: string }> = {
 
 const LANDING: Record<Lang, { title: string; description: string }> = {
   en: { title: "I Ching · Takashima Method: cast a hexagram step by step",
-    description: "Split the yarrow stalks yourself and see every step of the cast by Takashima Donshō's method, with the classic text, Legge's translation and commentary. No predictions." },
+    description: "Split the yarrow stalks yourself and see every step of the cast by Takashima Donshō's method, with the classic text, Legge's translation and commentary. For reference." },
   zh: { title: "周易 · 高岛略筮：按高岛呑象之法起卦，步步可见",
-    description: "亲手分筮竹，按高岛呑象略筮法起卦，每一变怎么分、怎么数、得何卦，全部展示。附卦辞爻辞与《増補高島易断》原注，不作预测。" },
+    description: "亲手分筮竹，按高岛呑象略筮法起卦，每一变怎么分、怎么数、得何卦，全部展示。附卦辞爻辞与《増補高島易断》原注，供参考。" },
   hant: { title: "周易 · 高島略筮：按高島呑象之法起卦，步步可見",
-    description: "親手分筮竹，按高島呑象略筮法起卦，每一變怎麼分、怎麼數、得何卦，全部展示。附卦辭爻辭與《增補高島易斷》原注，不作預測。" },
+    description: "親手分筮竹，按高島呑象略筮法起卦，每一變怎麼分、怎麼數、得何卦，全部展示。附卦辭爻辭與《增補高島易斷》原注，供參考。" },
   ja: { title: "易経 · 高島流略筮：筮竹を分けて、起卦の手順をすべて見る",
-    description: "高島呑象の略筮法で卦を立て、筮竹の数え方から卦の成り立ちまでを一歩ずつ表示。経文と高島の解釈を出典つきで。予言はしません。" },
+    description: "高島呑象の略筮法で卦を立て、筮竹の数え方から卦の成り立ちまでを一歩ずつ表示。経文と高島の解釈を出典つきで。参考としてどうぞ。" },
 };
 
 /** The casting app, with the preparation guide rendered on the server so crawlers see it. */
@@ -156,7 +158,7 @@ async function landing(req: Request, env: Env, l: Lang, origin: string, noindex:
     .on('meta[property="og:description"]', { element: (e) => e.setAttribute("content", ogDesc) })
     .on('meta[name="twitter:card"]', { element: (e) => e.setAttribute("content", "summary_large_image") })
     .on("head", { element: (e) => { e.append(head, { html: true }); } })
-    .on("#prepare", { element: (e) => { const s = STARTROW[l]; e.prepend(`<p class="startrow"><button type="button" class="btn" data-action="ready">${s.cast}</button> <a class="btn ghost" href="/${l}/learn/worked-example">${s.example}</a></p>`, { html: true }); } })
+    .on("#prepare", { element: (e) => { const s = STARTROW[l], strip = almanacStrip(l); e.prepend(`<p class="startrow"><button type="button" class="btn" data-action="ready">${s.cast}</button> <a class="btn ghost" href="/${l}/learn/worked-example">${s.example}</a></p>${l === "hant" ? toHant(strip) : strip}`, { html: true }); } })
     .on("#prep-title", { element: (e) => { e.setInnerContent(g.title); } })
     .on("#prep-intro", { element: (e) => { e.setInnerContent(g.intro); } })
     .on("#prep-steps", { element: (e) => { e.setInnerContent(steps, { html: true }); } })

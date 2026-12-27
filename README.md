@@ -44,7 +44,7 @@ The website, MCP server, mini-tool and Pro expert all consume the same engine an
 
 ### Website, API and MCP
 
-[takashima-iching.com](https://takashima-iching.com) serves server-rendered hexagram, line and trigram pages in three languages, a Learn section, and the casting app. The JSON API (`GET /api/*`) and the remote MCP server (`POST /mcp`, 4 tools: `iching_guide`, `iching_cast`, `iching_read`, `iching_takashima`) are rate-limited and cache deterministic responses. The site makes no predictions; heavy users are pointed to self-hosting rather than a paywall.
+[takashima-iching.com](https://takashima-iching.com) serves server-rendered hexagram, line and trigram pages in three languages, a Learn section, and the casting app. The JSON API (`GET /api/*`) and the remote MCP server (`POST /mcp`, 4 tools: `iching_guide`, `iching_cast`, `iching_read`, `iching_takashima`) are rate-limited and cache deterministic responses. The site also has yearly and monthly outlooks, offered as traditional readings for reference; heavy users are pointed to self-hosting rather than a paywall.
 
 ### Xiaohongshu mini-tool
 

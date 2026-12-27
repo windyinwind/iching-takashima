@@ -257,10 +257,10 @@ test("all 471 /hant/ server-rendered pages render cleanly with no /zh/ leaks or 
   }
 });
 
-test("sitemap includes all 368 indexable URLs (92 x 4) with zh-Hant alternates", () => {
+test("sitemap includes all 420 indexable URLs (105 x 4) with zh-Hant alternates", () => {
   const xml = sitemap(ORIGIN);
   const urls = [...xml.matchAll(/<url>/g)];
-  assert.equal(urls.length, 368);
+  assert.equal(urls.length, 420);
   for (const sample of [
     `${ORIGIN}/hant/`,
     `${ORIGIN}/hant/hexagrams`,
@@ -272,7 +272,7 @@ test("sitemap includes all 368 indexable URLs (92 x 4) with zh-Hant alternates",
     assert.ok(xml.includes(`<loc>${sample}</loc>`), `sitemap missing ${sample}`);
   }
   const zhHantLinks = [...xml.matchAll(/hreflang="zh-Hant"/g)];
-  assert.equal(zhHantLinks.length, 368);
+  assert.equal(zhHantLinks.length, 420);
 });
 
 test("worker redirects, landing, API, and MCP support hant cleanly", async () => {
