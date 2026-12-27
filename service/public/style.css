@@ -310,3 +310,26 @@ pre.copy code { font-size: inherit; word-break: inherit; }
 .essay { margin: 26px 0 30px; }
 .essay p { line-height: 1.85; margin: 0 0 1em; }
 .grid li p.small { margin: 4px 0 0; }
+
+/* yearly almanac */
+.almanac-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; }
+.almanac-list li { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.almanac-list li.now { border-color: var(--seal); }
+.almanac-list em { font: 600 12px var(--sans); color: var(--seal); }
+.almanac-list p { margin: 8px 0 0; }
+.almanac-month { display: flex; gap: 14px; align-items: center; color: var(--ink); text-decoration: none; line-height: 1.5; }
+.almanac-month:hover b { color: var(--seal); }
+.almanac-do { margin: 0 0 22px; display: grid; gap: 8px; }
+.almanac-do div { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; padding: 10px 14px; background: var(--quote); border-radius: 10px; }
+.almanac-do dt { font-weight: 600; color: var(--seal); }
+.almanac-do dd { margin: 0; }
+.tone { display: inline-block; font: 600 12px/1 var(--sans); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); vertical-align: middle; }
+.tone.go { background: var(--seal); border-color: var(--seal); color: var(--seal-ink); }
+.tone.hold { border-color: var(--ink); color: var(--ink); }
+.outlook { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.outlook section { border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.outlook h3 { margin: 0 0 6px; }
+.outlook p { margin: 0; }
+.outlook p + p { margin-top: 6px; font-size: .95rem; }
+.almanac-strip { margin: 0 0 22px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.almanac-strip p:last-child { margin: 10px 0 0; }
