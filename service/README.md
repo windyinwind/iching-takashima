@@ -25,7 +25,7 @@ Static text (guides, names, sources, the lunar table) is exported from the Pytho
 
 ## Hexagram essays
 
-Each hexagram and trigram page leads with an original essay in English, Chinese and Japanese (Traditional Chinese is converted). Edit `content/essays/*.txt`, then run `python3 scripts/gen_essays.py` to rebuild `src/essays.json`; `npm test` fails if it is stale. Of the 384 line pages per language, only the Japanese ones are indexed and in the sitemap (`INDEXED_LINE_LANGS` in `src/pages.ts`); the rest are `noindex`.
+Hexagram and line pages use a single column without sidebars (`reader` in `shell()`): the plain-language answer and links to the six lines come first, the classical text and Takashima's commentary after. Each hexagram and trigram page carries an original essay in English, Chinese and Japanese (Traditional Chinese is converted). Edit `content/essays/*.txt`, then run `python3 scripts/gen_essays.py` to rebuild `src/essays.json`; `npm test` fails if it is stale. Of the 384 line pages per language, only the Japanese ones are indexed and in the sitemap (`INDEXED_LINE_LANGS` in `src/pages.ts`); the rest are `noindex`.
 
 ### Learn articles
 

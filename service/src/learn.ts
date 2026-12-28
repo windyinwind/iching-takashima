@@ -475,33 +475,33 @@ const SIDE = {
   ja: { learn: "入門", related: "関連する卦", inverse: "綜卦（上下逆さ）", opposite: "錯卦（全爻反転）", nuclear: "互卦（内に隠れた卦）", pair: "卦序の対", sameUpper: "上卦が同じ", sameLower: "下卦が同じ", build: "卦を組み立てる", buildHint: "爻をクリックして陰 ⚋／陽 ⚊ を切り替え。", table: "六十四卦一覧", tableHint: "行：下卦・列：上卦" },
 };
 
-export type SideCtx = { n?: number; p?: number; learn?: string; trigram?: string };
+/** The hexagrams related to this one, for the end of a hexagram page. */
+export function relatedHexagrams(lang: Lang, n: number) {
+  const s = SIDE[lang], r = relations(n);
+  const seen = new Set([n]);
+  const items = ([[s.inverse, r.inverse], [s.opposite, r.opposite], [s.nuclear, r.nuclear], [s.pair, r.pair]] as [string, number][])
+    .filter(([, m]) => !seen.has(m) && seen.add(m));
+  return `<h2>${esc(s.related)}</h2><ul class="rel">${items.map(([label, m]) => `<li><span class="muted small">${esc(label)}</span>${mini(lang, m)}</li>`).join("")}</ul>`;
+}
+
+export type SideCtx = { learn?: string; trigram?: string };
 
 export function leftSidebar(lang: Lang, ctx: SideCtx) {
   const s = SIDE[lang];
   const learn = LEARN.map((slug) => `<li><a href="${learnPath(lang, slug)}"${slug === ctx.learn ? ' aria-current="page"' : ""}>${esc(learnTitle(lang, slug))}</a></li>`).join("");
-  let related = "";
-  if (ctx.n) {
-    const r = relations(ctx.n);
-    const h = getByNumber(ctx.n);
-    const item = (label: string, n: number) => `<li><span class="muted small">${esc(label)}</span>${mini(lang, n)}</li>`;
-    related = `<section><h4>${esc(s.related)} <a class="help" href="${learnPath(lang, "related-hexagrams")}" title="?">?</a></h4><ul class="rel">${item(s.inverse, r.inverse)}${item(s.opposite, r.opposite)}${item(s.nuclear, r.nuclear)}${item(s.pair, r.pair)}</ul>
-<p class="small"><a href="${trigramPath(lang, h.upper)}">${esc(s.sameUpper)}: ${SYMBOLS[h.upper]}</a> · <a href="${trigramPath(lang, h.lower)}">${esc(s.sameLower)}: ${SYMBOLS[h.lower]}</a></p></section>`;
-  }
-  const start = ctx.n ? linesOf(getByNumber(ctx.n)) : [1, 0, 0, 0, 1, 0];
+  const start = [1, 0, 0, 0, 1, 0];
   const builder = `<section><h4>${esc(s.build)}</h4><p class="muted small">${esc(s.buildHint)}</p>
 <div class="builder" data-lang="${lang}" data-lines="${start.join("")}">${[5, 4, 3, 2, 1, 0].map((i) => `<button type="button" data-i="${i}" aria-label="${i + 1}"></button>`).join("")}</div>
 <p class="builder-out"></p></section>`;
-  return `<aside class="side left"><section><h4>${esc(s.learn)}</h4><ol class="learn-list">${learn}</ol></section>${related}${builder}</aside>`;
+  return `<aside class="side left"><section><h4>${esc(s.learn)}</h4><ol class="learn-list">${learn}</ol></section>${builder}</aside>`;
 }
 
 export function rightSidebar(lang: Lang, ctx: SideCtx) {
   const s = SIDE[lang];
-  const cur = ctx.n;
   const head = `<tr><th></th>${ORDER.map((u) => `<th title="${esc(trigramTitle(lang, u))}"><a href="${trigramPath(lang, u)}">${SYMBOLS[u]}</a></th>`).join("")}</tr>`;
   const rows = ORDER.map((lo) => `<tr><th title="${esc(trigramTitle(lang, lo))}"><a href="${trigramPath(lang, lo)}">${SYMBOLS[lo]}</a></th>${ORDER.map((up) => {
     const h = HEXAGRAMS.find((x) => x.lower === lo && x.upper === up)!;
-    const isCur = h.number === cur || (ctx.trigram && (lo === ctx.trigram || up === ctx.trigram));
+    const isCur = ctx.trigram && (lo === ctx.trigram || up === ctx.trigram);
     return `<td${isCur ? ' class="cur"' : ""} data-n="${h.number}"><a href="${hexPath(lang, h.number)}" title="${esc(hexTitle(lang, h.number))}">${figure(linesOf(h), { small: true })}<span>${h.number}</span></a></td>`;
   }).join("")}</tr>`).join("");
   return `<aside class="side right"><section><h4><a href="/${lang}/hexagrams">${esc(s.table)}</a></h4><p class="muted small">${esc(s.tableHint)}</p><table class="matrix">${head}${rows}</table></section></aside>`;
