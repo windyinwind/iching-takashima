@@ -16,7 +16,7 @@ document.addEventListener("click", (ev) => {
   if (!a) return;
   const href = a.getAttribute("href") || "";
   const base = { lang: document.documentElement.lang, page: location.pathname };
-  if (a.closest("section.line h3")) track("line_page_click", { ...base, hexagram_number: hexNumOf(href) });
+  if (a.closest("section.line h3, .line-tabs")) track("line_page_click", { ...base, hexagram_number: hexNumOf(href) });
   else if (a.closest(".rel-lines")) track("related_line_click", { ...base, hexagram_number: hexNumOf(href) });
   else if (a.closest(".changes")) track("changed_hexagram_click", { ...base, hexagram_number: hexNumOf(href) });
   else if (a.closest(".rel")) track("related_hexagram_click", { ...base, hexagram_number: hexNumOf(href) });

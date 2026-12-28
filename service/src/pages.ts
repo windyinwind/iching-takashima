@@ -5,7 +5,7 @@ import { SYMBOLS, getByLines, getByNumber, lineLabel, linesOf } from "./engine/c
 import { toHant, toHantHtml } from "./engine/hant.ts";
 import essaysJson from "./essays.json" with { type: "json" };
 import excerptsJson from "./generated/excerpts.json" with { type: "json" };
-import { LEARN, type SideCtx, hexData, learnPage, learnPath, learnTitle, leftSidebar, relations, rightSidebar } from "./learn.ts";
+import { LEARN, type SideCtx, hexData, learnPage, learnPath, learnTitle, leftSidebar, relatedHexagrams, relations, rightSidebar } from "./learn.ts";
 import { MONTHS, YEAR_ENTRY, almanacNav, almanacPage, almanacPath } from "./almanac.ts";
 import { INFO, infoLinks, infoPage, infoPath } from "./info.ts";
 
@@ -187,7 +187,7 @@ export function adUnit(slot: string, format = "auto") {
 
 // --- shell ------------------------------------------------------------------
 
-type Meta = { lang: Lang; title: string; description: string; path: (l: Lang) => string; og?: string; jsonld?: unknown; origin: string; side?: SideCtx; ads?: boolean; noindex?: boolean; altLangs?: readonly Lang[] };
+type Meta = { lang: Lang; title: string; description: string; path: (l: Lang) => string; og?: string; jsonld?: unknown; origin: string; side?: SideCtx; ads?: boolean; noindex?: boolean; altLangs?: readonly Lang[]; reader?: boolean };
 
 export function sideScripts(lang: Lang) {
   return `<script type="application/json" id="hexdata">${JSON.stringify(hexData(lang)).replace(/</g, "\\u003c")}</script><script type="module" src="/explore.js"></script>`;
@@ -219,11 +219,11 @@ ${GA4_HEAD}
 ${ADSENSE_META}
 ${m.ads ? ADSENSE_HEAD : ""}
 ${m.jsonld ? `<script type="application/ld+json">${JSON.stringify(m.jsonld).replace(/</g, "\\u003c")}</script>` : ""}
-</head><body>
+</head><body${m.reader ? ' class="reader"' : ""}>
 <header class="top"><a class="brand" href="/${m.lang}/">${esc(w.site)}</a><nav class="langs pages" aria-label="Language">${langs}</nav></header>
 ${crumbs(m.lang)}
-<div class="layout">${leftSidebar(m.lang, m.side ?? {})}<main class="doc">${body}</main>${rightSidebar(m.lang, m.side ?? {})}</div>
-${sideScripts(m.lang)}
+${m.reader ? `<main>${body}</main>\n<script type="module" src="/explore.js"></script>`
+    : `<div class="layout">${leftSidebar(m.lang, m.side ?? {})}<main class="doc">${body}</main>${rightSidebar(m.lang, m.side ?? {})}</div>\n${sideScripts(m.lang)}`}
 <footer><p>${esc(w.disclaimer)}</p><p class="small">${infoLinks(m.lang)}</p></footer>
 </body></html>`;
   return m.lang === "hant" ? toHantHtml(out) : out;
@@ -260,7 +260,7 @@ function takashimaSource(n: number, key: string) {
   return v.lines?.[Number(key)] ?? null;
 }
 
-function takashimaBlock(lang: Lang, n: number, key: string) {
+function takashimaBlock(lang: Lang, n: number, key: string, heading = "h2") {
   const e = EXCERPTS[String(n)]?.[key];
   const src = takashimaSource(n, key);
   if (!e && !src) return "";
@@ -287,16 +287,17 @@ function takashimaBlock(lang: Lang, n: number, key: string) {
   // in a labelled, collapsed block marked lang="zh", so the page reads in its own language.
   const zl = isZh ? "" : ' lang="zh"';
   const zhanHtml = zhan.length
-    ? `<h4>${esc(w.zhan)}</h4><dl class="zhan">${zhan.map((z: any) => `<div><dt>${esc(z.topic)}</dt><dd${zl}>${esc(z.text)}</dd></div>`).join("")}</dl>`
+    ? `<h3>${esc(w.zhan)}</h3><dl class="topics">${zhan.map((z: any) => `<div><dt>${esc(z.topic)}</dt><dd${zl}>${esc(z.text)}</dd></div>`).join("")}</dl>`
     : "";
   const casesHtml = cases.length
-    ? `<h4>${esc(w.cases)}</h4>${cases.map((c: any) => c.text.map((t: string) => `<p${zl}>${esc(t)}</p>`).join("")).join("")}`
+    ? `<details class="cases"><summary>${esc(w.cases)}</summary>${cases.map((c: any) => c.text.map((t: string) => `<p${zl}>${esc(t)}</p>`).join("")).join("")}</details>`
     : "";
-  const extra = zhanHtml + casesHtml;
   const zhHref = key === "judgment" || key === "yong" ? hexPath("zh", n) : linePath("zh", n, Number(key));
-  const extraHtml = !extra ? "" : isZh ? extra
-    : `<p class="muted small"><a href="${zhHref}" hreflang="zh-Hans">${esc(w.zhSummary(zhan.length, cases.length))}</a></p>`;
-  return `<section class="tk"><h3>${esc(w.takashima)}</h3>${note}${paras.map((p: string) => `<p${lp}>${esc(p)}</p>`).join("")}${extraHtml}</section>`;
+  const zhLink = !isZh && (zhanHtml || casesHtml)
+    ? `<p class="muted small"><a href="${zhHref}" hreflang="zh-Hans">${esc(w.zhSummary(zhan.length, cases.length))}</a></p>` : "";
+  const text = paras.map((p: string) => `<p${lp}>${esc(p)}</p>`).join("");
+  // The short answers by topic come before the long commentary; the old cases are folded.
+  return `<section class="tk"><${heading}>${esc(w.takashima)}</${heading}>${note}${isZh ? zhanHtml : ""}${isZh && zhanHtml && text ? `<h3>${esc(R[zhKey(lang)].commentary)}</h3>` : ""}${text}${isZh ? casesHtml : zhLink}</section>`;
 }
 
 // WorkBuddy 专家市场上的同名专家：只在中文页面出现（平台面向中文用户），
@@ -312,13 +313,13 @@ function plainBlock(lang: Lang, n: number, p: number): string {
   const text = PLAIN.lines[`${n}-${p}`]?.[zhKey(lang)];
   if (!text) return "";
   const w = W[lang];
-  return `<section class="plain"><h3>${esc(w.plain)}</h3><p>${esc(text)}</p><p class="muted small">${esc(w.plainNote)}</p></section>`;
+  return `<section class="plain"><h2>${esc(w.plain)}</h2><p>${esc(text)}</p><p class="muted small">${esc(w.plainNote)}</p></section>`;
 }
 
 function changedPreview(lang: Lang, ch: number) {
   const head = lang === "en" ? "Changed hexagram preview" : lang === "ja" ? "之卦のプレビュー" : "之卦预览";
   const plain = PLAIN.hexagrams[String(ch)]?.[zhKey(lang)] ?? "";
-  return `<aside class="changed-preview"><h4>${esc(head)}</h4><p>${hLink(lang, ch)}</p>${judgmentText(lang, ch)}${plain ? `<p class="muted small">${esc(plain)}</p>` : ""}</aside>`;
+  return `<aside class="changed-preview"><h3>${esc(head)}</h3>${plain ? `<p>${esc(plain)}</p>` : ""}${judgmentText(lang, ch)}</aside>`;
 }
 
 const PAGE_CTA: Record<Lang, { head: string; lead: string; cast: string; save: string; saved: string; journal: string }> = {
@@ -362,27 +363,60 @@ function pageCta(lang: Lang, n: number, p?: number) {
   const line = p !== undefined ? `${W[lang].line(p)} · ${lineLabel(p, linesOf(getByNumber(n))[p] === 1)}` : "";
   const ch = p !== undefined ? changedOf(n, p) : 0;
   const chTitle = ch ? hexTitle(lang, ch) : "";
-  return `<section class="page-cta"><h3>${esc(c.head)}</h3><p class="muted small">${esc(c.lead)}</p><div class="page-cta-actions"><a class="btn" href="/${lang}/#cast">${esc(c.cast)}</a><button type="button" class="btn ghost" data-save-journal data-n="${n}" data-title="${esc(title)}" data-line="${esc(line)}" data-changed="${ch}" data-changed-title="${esc(chTitle)}" data-saved-label="${esc(c.saved)}" data-journal-href="/${lang}/#journal" data-journal-label="${esc(c.journal)}">${esc(c.save)}</button></div></section>`;
+  return `<section class="page-cta"><h2>${esc(c.head)}</h2><p class="muted small">${esc(c.lead)}</p><div class="page-cta-actions"><a class="btn" href="/${lang}/#cast">${esc(c.cast)}</a><button type="button" class="btn ghost" data-save-journal data-n="${n}" data-title="${esc(title)}" data-line="${esc(line)}" data-changed="${ch}" data-changed-title="${esc(chTitle)}" data-saved-label="${esc(c.saved)}" data-journal-href="/${lang}/#journal" data-journal-label="${esc(c.journal)}">${esc(c.save)}</button></div></section>`;
 }
 
-function lineSection(lang: Lang, n: number, p: number, { heading = "h3", link = true } = {}) {
-  const w = W[lang];
-  const lines = linesOf(getByNumber(n));
-  const label = lineLabel(p, lines[p] === 1);
-  const ch = changedOf(n, p);
-  const meaning = lang === "zh" || lang === "hant" ? LINE_MEANING[String(n)]?.[p] : null;
-  const title = `${w.line(p)} · ${label}`;
-  return `<section class="line" id="line-${p + 1}">
-<${heading}>${link ? `<a href="${linePath(lang, n, p)}">${esc(title)}</a>` : esc(title)}</${heading}>
-<div class="line-head">${figure(lines, { hl: [p], label: `${hexTitle(lang, n)}, ${title}` })}<div>${lineText(lang, n, p)}</div></div>
-${heading === "h1" ? `<p class="facts">${facts(lang, n, p).map((f) => esc(f)).join(" ")}</p>` : ""}
-${meaning && heading === "h1" ? `<p>${esc(meaning.x)}</p><p>${esc(meaning.l)}</p>` : ""}
-${heading === "h1" ? plainBlock(lang, n, p) : `<p>${esc(PLAIN.lines[`${n}-${p}`]?.[zhKey(lang)])}</p>`}
-<p class="changes">${esc(w.changesTo)} ${hLink(lang, ch, [p])}</p>
-${heading === "h1" ? changedPreview(lang, ch) : ""}
-${heading === "h1" ? takashimaBlock(lang, n, String(p)) : ""}
-</section>`;
+// --- reading layout: hexagram and line pages ----------------------------------
+// One column without sidebars: the figure and the plain-language answer first, then the six
+// lines to pick from, then the sources. Traditional Chinese is converted in shell().
+const R = {
+  en: { pick: "Which line moved? Go straight to it", text: "The original text", structure: "Where the line stands", meaning: "What it means", after: "If this line moves", commentary: "Commentary", more: "Keep reading" },
+  zh: { pick: "已经起好卦？直接看你的动爻", text: "爻辞原文", structure: "爻位", meaning: "取象与义理", after: "此爻动了之后", commentary: "原注", more: "继续读" },
+  ja: { pick: "卦が出ている方は、動いた爻へ", text: "爻辞の原文", structure: "爻の位置", meaning: "象と義理", after: "この爻が動くと", commentary: "解説", more: "続けて読む" },
+};
+
+/** The hexagram's name without its number. */
+const hexName = (lang: Lang, n: number) => hexShort(lang, n).replace(/^\d+ /, "");
+const labelOf = (n: number, p: number) => lineLabel(p, linesOf(getByNumber(n))[p] === 1);
+
+/** Six links, one per line; `cur` marks the page being read. */
+function lineTabs(lang: Lang, n: number, cur?: number) {
+  const tabs = [0, 1, 2, 3, 4, 5].map((p) =>
+    `<li><a href="${linePath(lang, n, p)}"${p === cur ? ' aria-current="page"' : ""}><b>${esc(W[lang].line(p))}</b><span>${esc(labelOf(n, p))}</span></a></li>`).join("");
+  return `<nav class="line-tabs" aria-label="${esc(W[lang].lines)}">${cur === undefined ? `<p>${esc(R[zhKey(lang)].pick)}</p>` : ""}<ol>${tabs}</ol></nav>`;
 }
+
+/** One line on the hexagram page: its plain meaning, the text, and what it changes to. */
+function lineCard(lang: Lang, n: number, p: number) {
+  const title = `${W[lang].line(p)} · ${labelOf(n, p)}`;
+  return `<section class="line" id="line-${p + 1}">${figure(linesOf(getByNumber(n)), { small: true, hl: [p], label: `${hexTitle(lang, n)}, ${title}` })}<div>
+<h3><a href="${linePath(lang, n, p)}">${esc(title)}</a></h3>
+<p>${esc(PLAIN.lines[`${n}-${p}`]?.[zhKey(lang)])}</p>${lineText(lang, n, p)}
+<p class="changes small">${esc(W[lang].changesTo)} ${hLink(lang, changedOf(n, p), [p])}</p></div></section>`;
+}
+
+/** Everything about one line: the body of a line page. */
+function lineBody(lang: Lang, n: number, p: number) {
+  const w = W[lang], r = R[zhKey(lang)], h = getByNumber(n), ch = changedOf(n, p);
+  const meaning = lang === "zh" || lang === "hant" ? LINE_MEANING[String(n)]?.[p] : null;
+  const title = `${w.line(p)} · ${labelOf(n, p)}`;
+  const kicker = lang === "ja" ? `${jaName(n)} · 第${n}卦` : hexTitle(lang, n);
+  return `<header class="read-hero"><div><p class="kicker"><a href="${hexPath(lang, n)}">${esc(kicker)}</a></p>
+<h1>${esc(hexName(lang, n))} <span>${esc(title)}</span></h1>
+${plainBlock(lang, n, p)}</div>${figure(linesOf(h), { hl: [p], label: `${hexTitle(lang, n)}, ${title}` })}</header>
+${lineTabs(lang, n, p)}
+<section class="block"><h2>${esc(r.text)}</h2>${lineText(lang, n, p)}
+${meaning ? `<h3>${esc(r.meaning)}</h3><p>${esc(meaning.x)}</p><p>${esc(meaning.l)}</p>` : ""}
+<h3>${esc(r.structure)}</h3><ul class="facts">${facts(lang, n, p).map((f) => `<li>${esc(f)}</li>`).join("")}</ul></section>
+<section class="block"><h2>${esc(r.after)}</h2><p class="changes">${hLink(lang, n, [p])}<span class="arrow" aria-hidden="true">→</span>${hLink(lang, ch, [p])}</p>${changedPreview(lang, ch)}</section>
+${block(takashimaBlock(lang, n, String(p)))}`;
+}
+
+const block = (html: string) => (html ? `<div class="block">${html}</div>` : "");
+
+/** Two or three articles that help with the page just read. */
+const readMore = (lang: Lang, slugs: string[]) =>
+  `<nav class="read-more"><h3>${esc(R[zhKey(lang)].more)}</h3>${slugs.map((s) => `<a href="${learnPath(lang, s)}">${esc(learnTitle(lang, s))}</a>`).join("")}<a href="/${lang}/hexagrams">${esc(W[lang].all)}</a></nav>`;
 
 // --- pages ------------------------------------------------------------------
 
@@ -437,21 +471,23 @@ function hexagramPage(lang: Lang, n: number, origin: string) {
   const h = getByNumber(n);
   const lines = linesOf(h);
   const yong = h.yong
-    ? `<section class="line" id="yong"><h3>${esc(h.yong.label)} · ${esc(w.yongLabel)}</h3><blockquote class="text">${esc(lang === "en" ? leggeYong(n) : lang === "hant" ? (TRAD[String(n)].yong ?? h.yong.text) : h.yong.text)}</blockquote>${takashimaBlock(lang, n, "yong")}</section>`
+    ? `<section class="block" id="yong"><h2>${esc(h.yong.label)} · ${esc(w.yongLabel)}</h2><blockquote class="text">${esc(lang === "en" ? leggeYong(n) : lang === "hant" ? (TRAD[String(n)].yong ?? h.yong.text) : h.yong.text)}</blockquote>${takashimaBlock(lang, n, "yong", "h3")}</section>`
     : "";
   const body = `<article>
-<p class="kicker">${esc(lang === "en" ? `Hexagram ${n} of 64` : lang === "ja" ? `六十四卦の第${n}` : `六十四卦之第 ${n}`)}</p>
+<header class="read-hero"><div><p class="kicker">${esc(lang === "en" ? `Hexagram ${n} of 64` : lang === "ja" ? `六十四卦の第${n}` : `六十四卦之第 ${n}`)}</p>
 <h1>${esc(hexTitle(lang, n))}</h1>
-<div class="hero">${figure(lines, { label: hexTitle(lang, n) })}
-<div class="trigrams"><div><span class="muted small">${esc(w.upper)}</span>${tLink(lang, h.upper)}</div><div><span class="muted small">${esc(w.lower)}</span>${tLink(lang, h.lower)}</div></div></div>
-<h2>${esc(w.judgment)}</h2>${judgmentText(lang, n)}
-${essaySection(lang, n)}
-${takashimaBlock(lang, n, "judgment")}
-${adUnit(AD_SLOT_INARTICLE)}
-<h2>${esc(w.lines)}</h2>
-${[5, 4, 3, 2, 1, 0].map((p) => lineSection(lang, n, p)).join("")}
+<p class="lead">${esc(PLAIN.hexagrams[String(n)]?.[zhKey(lang)])}</p>
+<div class="trigrams"><div><span class="muted small">${esc(w.upper)}</span>${tLink(lang, h.upper)}</div><div><span class="muted small">${esc(w.lower)}</span>${tLink(lang, h.lower)}</div></div></div>${figure(lines, { label: hexTitle(lang, n) })}</header>
+${lineTabs(lang, n)}
+<div class="block"><h2>${esc(w.judgment)}</h2>${judgmentText(lang, n)}
+${essaySection(lang, n)}</div>
+<div class="block"><h2>${esc(w.lines)}</h2>
+${[5, 4, 3, 2, 1, 0].map((p) => lineCard(lang, n, p)).join("")}</div>
 ${yong}
+${adUnit(AD_SLOT_INARTICLE)}
+${block(takashimaBlock(lang, n, "judgment"))}
 ${pageCta(lang, n)}
+<div class="block">${relatedHexagrams(lang, n)}${readMore(lang, ["reading-a-hexagram", "related-hexagrams"])}</div>
 ${workbuddyNote(lang)}
 ${adUnit(AD_SLOT_DISPLAY)}
 <nav class="prevnext">${n > 1 ? `<a rel="prev" href="${hexPath(lang, n - 1)}">← ${esc(w.prev)}: ${esc(hexShort(lang, n - 1))}</a>` : "<span></span>"}${n < 64 ? `<a rel="next" href="${hexPath(lang, n + 1)}">${esc(w.next)}: ${esc(hexShort(lang, n + 1))} →</a>` : ""}</nav>
@@ -459,7 +495,7 @@ ${lang === "en" ? `<p class="muted small">${esc(w.legge)}</p>` : ""}
 </article>`;
   const title = hexTitle(lang, n);
   return shell({
-    lang, origin, title: lang === "en" ? `${title} · I Ching` : lang === "ja" ? `${jaName(n)} 第${n}卦 · 易経 · 高島流略筮` : `${title} · ${w.site}`, description: descFor(lang, n), path: (l) => hexPath(l, n), og: `/og/${n}.png`, side: { n }, ads: true,
+    lang, origin, title: lang === "en" ? `${title} · I Ching` : lang === "ja" ? `${jaName(n)} 第${n}卦 · 易経 · 高島流略筮` : `${title} · ${w.site}`, description: descFor(lang, n), path: (l) => hexPath(l, n), og: `/og/${n}.png`, reader: true, ads: true,
     jsonld: articleJsonLd(lang, origin, title, [[w.all, `/${lang}/hexagrams`], [title, hexPath(lang, n)]]),
   }, body);
 }
@@ -508,13 +544,9 @@ export function linePage(lang: Lang, n: number, p: number, origin: string) {
     ? `Hexagram ${n}.${p + 1} ${T.hexagram_en[String(n)][0]} ${getByNumber(n).name} · ${w.line(p)} ${label} · I Ching`
     : lang === "ja" ? `${jaName(n)} ${w.line(p)} ${label} · 第${n}卦 · 易経`
     : `${title} · ${w.site}`;
-  const kicker = lang === "ja"
-    ? `<a href="${hexPath(lang, n)}">${esc(jaName(n))}</a> · 第${n}卦 第${p + 1}爻`
-    : `<a href="${hexPath(lang, n)}">${esc(hexTitle(lang, n))}</a>`;
-  const body = `<article><p class="kicker">${kicker}</p>
-${lineSection(lang, n, p, { heading: "h1", link: false })}
-${relatedLines(lang, n, p)}
+  const body = `<article>${lineBody(lang, n, p)}
 ${pageCta(lang, n, p)}
+<div class="block">${relatedLines(lang, n, p)}${readMore(lang, ["moving-lines", "how-to-read-the-text"])}</div>
 ${workbuddyNote(lang)}
 ${adUnit(AD_SLOT_INARTICLE)}
 <nav class="prevnext">${p > 0 ? `<a rel="prev" href="${linePath(lang, n, p - 1)}">← ${esc(w.line(p - 1))}</a>` : `<a href="${hexPath(lang, n)}">← ${esc(hexShort(lang, n))}</a>`}${p < 5 ? `<a rel="next" href="${linePath(lang, n, p + 1)}">${esc(w.line(p + 1))} →</a>` : `<a href="${hexPath(lang, n)}">${esc(hexShort(lang, n))} →</a>`}</nav></article>`;
@@ -530,7 +562,7 @@ ${adUnit(AD_SLOT_INARTICLE)}
     [hexTitle(lang, n), hexPath(lang, n)],
     [`${w.line(p)} ${label}`, linePath(lang, n, p)],
   ]);
-  return shell({ lang, origin, title: headTitle, description: desc, path: (l) => linePath(l, n, p), og: `/og/${n}.png`, side: { n, p }, noindex: !INDEXED_LINE_LANGS.has(lang), altLangs: INDEXED_LINE_LANGS.has(lang) ? [...INDEXED_LINE_LANGS] : LANGS, jsonld }, body);
+  return shell({ lang, origin, title: headTitle, description: desc, path: (l) => linePath(l, n, p), og: `/og/${n}.png`, reader: true, noindex: !INDEXED_LINE_LANGS.has(lang), altLangs: INDEXED_LINE_LANGS.has(lang) ? [...INDEXED_LINE_LANGS] : LANGS, jsonld }, body);
 }
 
 export function hexagramsIndex(lang: Lang, origin: string) {
@@ -624,7 +656,7 @@ export function trigramsIndex(lang: Lang, origin: string) {
 }
 
 /** Bump when page content or titles change, so Google knows to recrawl. */
-const SITEMAP_LASTMOD = "2026-12-28";
+const SITEMAP_LASTMOD = "2026-12-29";
 
 export function sitemap(origin: string) {
   const urls: string[] = [];
