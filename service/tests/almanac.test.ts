@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as engine from "../src/engine/index.ts";
-import { MONTHS, YEAR_ENTRY, almanacPath, almanacStrip, currentMonth } from "../src/almanac.ts";
+import { MONTHS, YEAR_ENTRY, almanacPath, currentMonth } from "../src/almanac.ts";
 import { OUTLOOK } from "../src/almanac_2027.ts";
 import { LANGS, route, sitemap } from "../src/pages.ts";
 
@@ -30,9 +30,6 @@ test("the current month changes at the solar term and stops after the year", () 
   assert.equal(currentMonth(at("2027-07-01T00:00:00")), 6);
   assert.equal(currentMonth(at("2028-01-05T00:00:00")), 12);
   assert.equal(currentMonth(at("2028-01-07T00:00:00")), null);
-  assert.match(almanacStrip("zh", at("2027-03-10T00:00:00")), /\/zh\/2027\/03/);
-  assert.match(almanacStrip("zh", at("2026-12-27T00:00:00")), /href="\/zh\/2027"/);
-  assert.equal(almanacStrip("zh", at("2028-02-01T00:00:00")), "");
   assert.match(route("/en/2027", ORIGIN, at("2027-03-10T00:00:00"))!, /<li class="now"><a class="almanac-month" href="\/en\/2027\/03"/);
 });
 

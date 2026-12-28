@@ -2,11 +2,9 @@
 import * as engine from "./engine/index.ts";
 import { mcp } from "./mcp.ts";
 import { retryIn, apiTooMany, mcpTooMany } from "./guardrail.ts";
-import { LANGS, type Lang, castLinks, htmlLang, route, sideScripts, sitemap, W, GA4_HEAD, ADSENSE_META } from "./pages.ts";
-import { leftSidebar, rightSidebar } from "./learn.ts";
+import { LANGS, type Lang, castLinks, crumbs, htmlLang, route, sitemap, W, GA4_HEAD, ADSENSE_META } from "./pages.ts";
 import { infoLinks } from "./info.ts";
-import { almanacStrip } from "./almanac.ts";
-import { toHant } from "./engine/hant.ts";
+import { homeMaxAge, homePage } from "./home.ts";
 
 type Env = { ASSETS: { fetch: (req: Request | string) => Promise<Response> }; CANONICAL_HOST?: string };
 
@@ -73,25 +71,22 @@ function preferredLang(req: Request): Lang {
   return "en";
 }
 
-const STARTROW: Record<Lang, { cast: string; example: string }> = {
-  en: { cast: "Cast a hexagram now", example: "See a complete cast, step by step" },
-  zh: { cast: "现在起一卦", example: "先看一次完整的起卦示例" },
-  hant: { cast: "現在起一卦", example: "先看一次完整的起卦示例" },
-  ja: { cast: "今すぐ卦を立てる", example: "まず完全な起卦の実例を見る" },
+const EXAMPLE: Record<Lang, string> = {
+  en: "See a complete cast, step by step", zh: "先看一次完整的起卦示例", hant: "先看一次完整的起卦示例", ja: "まず完全な起卦の実例を見る",
 };
 
 const LANDING: Record<Lang, { title: string; description: string }> = {
-  en: { title: "I Ching · Takashima Method: cast a hexagram step by step",
-    description: "Split the yarrow stalks yourself and see every step of the cast by Takashima Donshō's method, with the classic text, Legge's translation and commentary. For reference." },
-  zh: { title: "周易 · 高岛略筮：按高岛呑象之法起卦，步步可见",
-    description: "亲手分筮竹，按高岛呑象略筮法起卦，每一变怎么分、怎么数、得何卦，全部展示。附卦辞爻辞与《増補高島易断》原注，供参考。" },
-  hant: { title: "周易 · 高島略筮：按高島呑象之法起卦，步步可見",
-    description: "親手分筮竹，按高島呑象略筮法起卦，每一變怎麼分、怎麼數、得何卦，全部展示。附卦辭爻辭與《增補高島易斷》原注，供參考。" },
-  ja: { title: "易経 · 高島流略筮：筮竹を分けて、起卦の手順をすべて見る",
-    description: "高島呑象の略筮法で卦を立て、筮竹の数え方から卦の成り立ちまでを一歩ずつ表示。経文と高島の解釈を出典つきで。参考としてどうぞ。" },
+  en: { title: "I Ching 2027 outlook, daily hexagram and casting · Takashima Method",
+    description: "The I Ching for 2027 and for this month, a hexagram of the day, and a finder for all 64 hexagrams and 384 lines. Cast your own by Takashima Donshō's method. For reference." },
+  zh: { title: "2027 年运势、今日一卦、在线起卦 · 周易 · 高岛略筮",
+    description: "2027 丁未年与本月运势，每日一卦，六十四卦三百八十四爻速查。也可按高岛呑象略筮法亲手起一卦，每一步都看得见。供参考。" },
+  hant: { title: "2027 年運勢、今日一卦、線上起卦 · 周易 · 高島略筮",
+    description: "2027 丁未年與本月運勢，每日一卦，六十四卦三百八十四爻速查。也可按高島呑象略筮法親手起一卦，每一步都看得見。供參考。" },
+  ja: { title: "2027年の運勢・今日の一卦・易占い · 易経 · 高島流略筮",
+    description: "2027年（丁未）と今月の運勢、毎日替わる今日の一卦、六十四卦・三百八十四爻の早引き。高島呑象の略筮法で自分の卦も立てられます。参考としてどうぞ。" },
 };
 
-/** The casting app, with the preparation guide rendered on the server so crawlers see it. */
+/** The home page and the casting app behind #cast. A URL that carries a cast opens straight in the app. */
 async function landing(req: Request, env: Env, l: Lang, origin: string, noindex: boolean) {
   const page = await env.ASSETS.fetch(new Request(origin + "/index.html"));
   const g = engine.guide(l);
@@ -148,28 +143,30 @@ async function landing(req: Request, env: Env, l: Lang, origin: string, noindex:
     `<meta property="og:image" content="${ogImage}">`,
     `<meta name="twitter:image" content="${ogImage}">`,
     jsonld,
+    // Before first paint, so /#cast never flashes the home page.
+    noindex ? "" : `<script>if(/^#(cast|method)\\b/.test(location.hash))document.documentElement.classList.add("casting")</script>`,
     noindex ? `<meta name="robots" content="noindex, follow">` : "",
   ].join("");
   return new HTMLRewriter()
-    .on("html", { element: (e) => { e.setAttribute("lang", htmlLang(l)); e.setAttribute("data-lang", l); } })
+    .on("html", { element: (e) => { e.setAttribute("lang", htmlLang(l)); e.setAttribute("data-lang", l); if (noindex) e.setAttribute("class", "casting"); } })
     .on("title", { element: (e) => { e.setInnerContent(ogTitle); } })
     .on('meta[name="description"]', { element: (e) => e.setAttribute("content", ogDesc) })
     .on('meta[property="og:title"]', { element: (e) => e.setAttribute("content", ogTitle) })
     .on('meta[property="og:description"]', { element: (e) => e.setAttribute("content", ogDesc) })
     .on('meta[name="twitter:card"]', { element: (e) => e.setAttribute("content", "summary_large_image") })
     .on("head", { element: (e) => { e.append(head, { html: true }); } })
-    .on("#prepare", { element: (e) => { const s = STARTROW[l], strip = almanacStrip(l); e.prepend(`<p class="startrow"><button type="button" class="btn" data-action="ready">${s.cast}</button> <a class="btn ghost" href="/${l}/learn/worked-example">${s.example}</a></p>${l === "hant" ? toHant(strip) : strip}`, { html: true }); } })
+    .on("#prep-example", { element: (e) => { e.setInnerContent(EXAMPLE[l]); e.setAttribute("href", `/${l}/learn/worked-example`); } })
     .on("#prep-title", { element: (e) => { e.setInnerContent(g.title); } })
     .on("#prep-intro", { element: (e) => { e.setInnerContent(g.intro); } })
     .on("#prep-steps", { element: (e) => { e.setInnerContent(steps, { html: true }); } })
     .on("a.brand", { element: (e) => { e.setAttribute("href", `/${l}/`); } })
     .on("main", { element: (e) => {
-      e.before(`<div class="layout app">${leftSidebar(l, {})}`, { html: true });
-      e.after(`${rightSidebar(l, {})}</div>`, { html: true });
+      e.before(`${crumbs(l)}${noindex ? "" : homePage(l, EXAMPLE[l])}<div class="layout app">`, { html: true });
+      e.after("</div>", { html: true });
     } })
     .on("footer", { element: (e) => { e.append(`<p class="small">${infoLinks(l)}</p>`, { html: true }); } })
-    .on("body", { element: (e) => { e.append(sideScripts(l), { html: true }); } })
-    .transform(new Response(page.body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": noindex ? "no-store" : "public, max-age=3600", ...hstsHeader(origin) } }));
+    .on("body", { element: (e) => { e.append(`<script type="module" src="/explore.js"></script>${noindex ? "" : `<script type="module" src="/home.js"></script>`}`, { html: true }); } })
+    .transform(new Response(page.body, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": noindex ? "no-store" : `public, max-age=${homeMaxAge()}`, ...hstsHeader(origin) } }));
 }
 
 const escapeHtml = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

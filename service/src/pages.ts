@@ -187,17 +187,24 @@ export function adUnit(slot: string, format = "auto") {
 
 // --- shell ------------------------------------------------------------------
 
-type Meta = { lang: Lang; title: string; description: string; path: (l: Lang) => string; og?: string; jsonld?: unknown; origin: string; side?: SideCtx; ads?: boolean; noindex?: boolean };
+type Meta = { lang: Lang; title: string; description: string; path: (l: Lang) => string; og?: string; jsonld?: unknown; origin: string; side?: SideCtx; ads?: boolean; noindex?: boolean; altLangs?: readonly Lang[] };
 
 export function sideScripts(lang: Lang) {
   return `<script type="application/json" id="hexdata">${JSON.stringify(hexData(lang)).replace(/</g, "\\u003c")}</script><script type="module" src="/explore.js"></script>`;
 }
 
+/** The site links under the header, on every page. */
+export function crumbs(l: Lang) {
+  const w = W[l];
+  return `<nav class="crumbs"><a href="/${l}/hexagrams">${esc(w.all)}</a> · <a href="/${l}/trigrams">${esc(w.trigrams)}</a> · <a href="${learnPath(l, LEARN[0])}">${esc(w.learn)}</a> · <a href="${almanacPath(l)}">${esc(almanacNav(l))}</a> · <a class="cta" href="/${l}/#cast">${esc(w.cast)}</a></nav>`;
+}
+
 function shell(m: Meta, body: string) {
   const w = W[m.lang];
   const url = m.origin + m.path(m.lang);
-  const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${htmlLang(l)}" href="${m.origin}${m.path(l)}">`).join("") +
-    `<link rel="alternate" hreflang="x-default" href="${m.origin}${m.path("en")}">`;
+  const altLangs = m.altLangs ?? LANGS;
+  const alt = altLangs.map((l) => `<link rel="alternate" hreflang="${htmlLang(l)}" href="${m.origin}${m.path(l)}">`).join("") +
+    (!altLangs.includes("en") ? "" : `<link rel="alternate" hreflang="x-default" href="${m.origin}${m.path("en")}">`);
   const og = m.origin + (m.og ?? "/og/default.png");
   const langs = LANGS.map((l) => `<a href="${m.path(l)}" hreflang="${htmlLang(l)}"${l === m.lang ? ' aria-current="true"' : ""}>${{ en: "EN", zh: "简体", hant: "繁體", ja: "日本語" }[l]}</a>`).join("");
   const out = `<!doctype html><html lang="${htmlLang(m.lang)}"><head><meta charset="utf-8">
@@ -214,7 +221,7 @@ ${m.ads ? ADSENSE_HEAD : ""}
 ${m.jsonld ? `<script type="application/ld+json">${JSON.stringify(m.jsonld).replace(/</g, "\\u003c")}</script>` : ""}
 </head><body>
 <header class="top"><a class="brand" href="/${m.lang}/">${esc(w.site)}</a><nav class="langs pages" aria-label="Language">${langs}</nav></header>
-<nav class="crumbs"><a href="/${m.lang}/hexagrams">${esc(w.all)}</a> · <a href="/${m.lang}/trigrams">${esc(w.trigrams)}</a> · <a href="${learnPath(m.lang, LEARN[0])}">${esc(w.learn)}</a> · <a href="${almanacPath(m.lang)}">${esc(almanacNav(m.lang))}</a> · <a class="cta" href="/${m.lang}/">${esc(w.cast)}</a></nav>
+${crumbs(m.lang)}
 <div class="layout">${leftSidebar(m.lang, m.side ?? {})}<main class="doc">${body}</main>${rightSidebar(m.lang, m.side ?? {})}</div>
 ${sideScripts(m.lang)}
 <footer><p>${esc(w.disclaimer)}</p><p class="small">${infoLinks(m.lang)}</p></footer>
@@ -476,11 +483,11 @@ function relatedLines(lang: Lang, n: number, p: number) {
   return lis ? `<nav class="rel-lines"><h2>${esc(t.head)}</h2><ul class="rel">${lis}</ul></nav>` : "";
 }
 
-/** The 384 line pages (×4 languages) share one layout and mostly short text, and drew almost no
- *  search traffic (25 clicks site-wide in the 90 days to 2026-12-24). They stay online for readers
- *  and cast links, but are kept out of the index and the sitemap so that the pages with original
- *  writing represent the site. Set to true to index them again. */
-export const INDEX_LINE_PAGES: boolean = false;
+/** Languages whose 384 line pages are indexed. All of them were taken out on 2026-12-24 for being
+ *  short; the Japanese ones went back in on 2026-12-28, since they had drawn 13 of the site's 25
+ *  search clicks in 90 days (people search 「地山謙 二爻」). The others stay online for readers and
+ *  cast links, but out of the index and the sitemap. */
+export const INDEXED_LINE_LANGS: ReadonlySet<Lang> = new Set<Lang>(["ja"]);
 
 /** Trim to a word boundary under `max` characters so a search snippet ends cleanly. */
 const clip = (t: string, max: number) => {
@@ -523,7 +530,7 @@ ${adUnit(AD_SLOT_INARTICLE)}
     [hexTitle(lang, n), hexPath(lang, n)],
     [`${w.line(p)} ${label}`, linePath(lang, n, p)],
   ]);
-  return shell({ lang, origin, title: headTitle, description: desc, path: (l) => linePath(l, n, p), og: `/og/${n}.png`, side: { n, p }, noindex: !INDEX_LINE_PAGES, jsonld }, body);
+  return shell({ lang, origin, title: headTitle, description: desc, path: (l) => linePath(l, n, p), og: `/og/${n}.png`, side: { n, p }, noindex: !INDEXED_LINE_LANGS.has(lang), altLangs: INDEXED_LINE_LANGS.has(lang) ? [...INDEXED_LINE_LANGS] : LANGS, jsonld }, body);
 }
 
 export function hexagramsIndex(lang: Lang, origin: string) {
@@ -617,7 +624,7 @@ export function trigramsIndex(lang: Lang, origin: string) {
 }
 
 /** Bump when page content or titles change, so Google knows to recrawl. */
-const SITEMAP_LASTMOD = "2026-12-27";
+const SITEMAP_LASTMOD = "2026-12-28";
 
 export function sitemap(origin: string) {
   const urls: string[] = [];
@@ -626,12 +633,13 @@ export function sitemap(origin: string) {
     for (const t of ORDER) urls.push(trigramPath(l, t));
     for (let n = 1; n <= 64; n++) {
       urls.push(hexPath(l, n));
-      if (INDEX_LINE_PAGES) for (let p = 0; p < 6; p++) urls.push(linePath(l, n, p));
+      if (INDEXED_LINE_LANGS.has(l)) for (let p = 0; p < 6; p++) urls.push(linePath(l, n, p));
     }
   }
   const altFor = (u: string) => {
     const rest = u.replace(/^\/(en|zh|hant|ja)\//, "");
     const href = (l: Lang) => `${origin}/${l}/${rest}`;
+    if (u.includes("/line-")) return ""; // not every language's line pages are indexed
     return LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${htmlLang(l)}" href="${href(l)}"/>`).join("") +
       `<xhtml:link rel="alternate" hreflang="x-default" href="${href("en")}"/>`;
   };

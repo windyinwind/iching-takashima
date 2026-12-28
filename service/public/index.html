@@ -29,13 +29,12 @@
     <button type="button" class="btn ghost" data-action="restart" data-i18n="startOwn"></button>
   </section>
 
-  <section id="prepare" class="card">
-    <p class="kicker" data-i18n="step1"></p>
-    <h1 id="prep-title"></h1>
+  <details id="prepare" class="card">
+    <summary><span class="kicker" data-i18n="step1"></span> <span id="prep-title"></span></summary>
     <p id="prep-intro" class="lead"></p>
     <ol id="prep-steps" class="steps"></ol>
-    <button type="button" class="btn" data-action="ready" data-i18n="ready"></button>
-  </section>
+    <p><a id="prep-example" class="btn ghost" href="/en/learn/worked-example"></a></p>
+  </details>
 
   <section id="method" class="card" hidden>
     <p class="kicker" data-i18n="step2"></p>
@@ -138,7 +137,8 @@
     </div>
     <p id="copied" class="status" aria-live="polite"></p>
   </section>
-
+</main>
+<div class="journal-wrap">
   <section id="journal" class="card" hidden>
     <div class="journal-head">
       <h2 data-i18n="journalTitle"></h2>
@@ -147,7 +147,7 @@
     <p class="muted small" data-i18n="journalPrivacy"></p>
     <ul id="journal-list" class="journal-list"></ul>
   </section>
-</main>
+</div>
 
 <footer>
   <p data-i18n="footer"></p>

@@ -1,4 +1,4 @@
-// The hexagram essays: complete, fresh, distinct from one another, and rendered; line pages stay unindexed.
+// The hexagram essays: complete, fresh, distinct from one another, and rendered; only the Japanese line pages are indexed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -44,7 +44,13 @@ test("every trigram page renders its essay with resolved links", () => {
   }
 });
 
-test("line pages are reachable but noindex and absent from the sitemap", () => {
-  for (const l of LANGS) assert.match(route(linePath(l, 5, 2), ORIGIN)!, /<meta name="robots" content="noindex, follow">/);
-  assert.doesNotMatch(sitemap(ORIGIN), /\/line-/);
+test("only the Japanese line pages are indexed and in the sitemap", () => {
+  const xml = sitemap(ORIGIN);
+  for (const l of LANGS) {
+    const html = route(linePath(l, 5, 2), ORIGIN)!, indexed = l === "ja";
+    assert.equal(html.includes('<meta name="robots" content="noindex, follow">'), !indexed, l);
+    assert.equal(xml.split(`<loc>${ORIGIN}/${l}/`).filter((u) => /^[^<]*\/line-/.test(u)).length, indexed ? 384 : 0, l);
+  }
+  // An indexed page must not name noindex pages as its translations.
+  assert.deepEqual([...route(linePath("ja", 5, 2), ORIGIN)!.matchAll(/rel="alternate" hreflang="([^"]+)"/g)].map((m) => m[1]), ["ja"]);
 });

@@ -25,14 +25,18 @@ Static text (guides, names, sources, the lunar table) is exported from the Pytho
 
 ## Hexagram essays
 
-Each hexagram and trigram page leads with an original essay in English, Chinese and Japanese (Traditional Chinese is converted). Edit `content/essays/*.txt`, then run `python3 scripts/gen_essays.py` to rebuild `src/essays.json`; `npm test` fails if it is stale. The 384 line pages per language are `noindex` and left out of the sitemap (`INDEX_LINE_PAGES` in `src/pages.ts`).
+Each hexagram and trigram page leads with an original essay in English, Chinese and Japanese (Traditional Chinese is converted). Edit `content/essays/*.txt`, then run `python3 scripts/gen_essays.py` to rebuild `src/essays.json`; `npm test` fails if it is stale. Of the 384 line pages per language, only the Japanese ones are indexed and in the sitemap (`INDEXED_LINE_LANGS` in `src/pages.ts`); the rest are `noindex`.
 
 ### Learn articles
 
 Nine of the twelve Learn articles live in `src/learn_articles.ts`, in Chinese, English and Japanese; Traditional Chinese is converted from the Chinese. The markup is described at the top of the file. Counts shown in tables are computed from the line texts, and `tests/learn-articles.test.ts` checks the ones quoted in the prose. After editing the Chinese, look over the `/hant/` page: words such as 占得 or 刻钟 convert wrongly and need rephrasing.
 
+## Home page
+
+`/{lang}/` shows the year's hexagram, the current month's outlook, a hexagram of the day, a hexagram and line finder, and a few articles (`src/home.ts`, `public/home.js`). The hexagram of the day is the phrase cast with the Beijing date as the phrase, so `/{lang}/?seed=2027-01-01` shows how it was made. The casting app is on the same URL at `#cast`.
+
 ## Yearly almanac
 
-`/{lang}/2027` gives one hexagram for the year and one for each month, with a page per month (`/{lang}/2027/01` to `/12`). The hexagrams come from the time cast at the winter solstice of 2026 and at each month's solar term (Beijing time); the notes are in `src/almanac_2027.ts`. The current month is worked out per request, so the home-page strip and the overview move on without a deploy, and the strip disappears once the year is over. `tests/almanac.test.ts` checks that every note matches the hexagram the engine casts. For a new year, look up the solar terms, cast them and write new notes; do not reuse the old ones. The URL year is fixed in `route()` in `src/pages.ts`, so keep the old year's pages when adding one.
+`/{lang}/2027` gives one hexagram for the year and one for each month, with a page per month (`/{lang}/2027/01` to `/12`). The hexagrams come from the time cast at the winter solstice of 2026 and at each month's solar term (Beijing time); the notes are in `src/almanac_2027.ts`. The current month is worked out per request, so the home page and the overview move on without a deploy, and the home page drops the year and month sections once the year is over. `tests/almanac.test.ts` checks that every note matches the hexagram the engine casts. For a new year, look up the solar terms, cast them and write new notes; do not reuse the old ones. The URL year is fixed in `route()` in `src/pages.ts`, so keep the old year's pages when adding one.
 
 Each entry also has an outlook (`OUTLOOK` in the same file): an overall tone and a tendency for work, money and love, based on Takashima's topic readings of that line. Keep it to tendencies: no promises of accuracy, no health claims, no investment advice. The website presents these as traditional readings for reference; the plugin, the MCP server and the expert packages still make no predictions of their own.

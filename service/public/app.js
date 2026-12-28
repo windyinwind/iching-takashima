@@ -6,7 +6,6 @@ const UI = {
     sharedNote: "This is a shared reading. The same input always gives the same hexagram.",
     startOwn: "Start your own reading",
     step1: "1 · Prepare", step2: "2 · Cast", step3: "3 · Every step", step4: "4 · The text", step5: "5 · Afterwards",
-    ready: "I'm ready",
     chooseTitle: "Cast your hexagram",
     noQuestion: "Keep your question in your mind. Don't type it anywhere: it never leaves your head.",
     tabStalks: "Split the stalks", tabPhrase: "Say a phrase", tabNumbers: "Numbers", tabTime: "This moment",
@@ -52,7 +51,6 @@ const UI = {
     sharedNote: "这是别人分享的一卦。同一输入永远得同一卦。",
     startOwn: "自己起一卦",
     step1: "一 · 准备", step2: "二 · 起卦", step3: "三 · 逐步推演", step4: "四 · 经文", step5: "五 · 起卦之后",
-    ready: "我准备好了",
     chooseTitle: "起卦",
     noQuestion: "所问之事放在心里，不要写出来。它不会进入任何系统。",
     tabStalks: "分筮竹", tabPhrase: "说一句话", tabNumbers: "报数", tabTime: "此刻",
@@ -98,7 +96,6 @@ const UI = {
     sharedNote: "這是別人分享的一卦。同一輸入永遠得同一卦。",
     startOwn: "自己起一卦",
     step1: "一 · 準備", step2: "二 · 起卦", step3: "三 · 逐步推演", step4: "四 · 經文", step5: "五 · 起卦之後",
-    ready: "我準備好了",
     chooseTitle: "起卦",
     noQuestion: "所問之事放在心裡，不要寫出來。它不會進入任何系統。",
     tabStalks: "分筮竹", tabPhrase: "說一句話", tabNumbers: "報數", tabTime: "此刻",
@@ -144,7 +141,6 @@ const UI = {
     sharedNote: "共有された卦です。同じ入力からは必ず同じ卦が得られます。",
     startOwn: "自分で占う",
     step1: "一 · 準備", step2: "二 · 起卦", step3: "三 · 手順をすべて", step4: "四 · 経文", step5: "五 · 占いのあとに",
-    ready: "準備ができました",
     chooseTitle: "卦を立てる",
     noQuestion: "占う事は心の中に。どこにも書かないでください。",
     tabStalks: "筮竹を分ける", tabPhrase: "言葉を一言", tabNumbers: "数", tabTime: "今この時",
@@ -281,7 +277,6 @@ async function api(path, q) {
 
 function applyChrome() {
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang === "hant" ? "zh-Hant" : lang;
-  document.title = t("brand");
   for (const n of $$("[data-i18n]")) {
     const v = t(n.dataset.i18n);
     if (typeof v === "string") n.textContent = v;
@@ -467,7 +462,7 @@ async function runCast(next, { animate = true } = {}) {
     if ($("#method").hidden) {
       // a shared link with bad input: fall back to the normal flow
       $("#shared").hidden = true;
-      $("#prepare").hidden = true;
+      show("#prepare");
       show("#method");
       selectTab("stalks");
     }
@@ -489,6 +484,7 @@ async function runCast(next, { animate = true } = {}) {
   const u = new URL(location.href);
   for (const k of INPUT_KEYS) u.searchParams.delete(k);
   for (const [k, v] of Object.entries(input)) u.searchParams.set(k, v);
+  u.hash = "";
   history.replaceState(null, "", u);
 
   if ($("#shared").hidden) {
@@ -696,12 +692,35 @@ function restart() {
   clearInterval(revealTimer);
   const u = new URL(location.href);
   for (const k of INPUT_KEYS) u.searchParams.delete(k);
+  u.hash = "cast";
   history.replaceState(null, "", u);
-  for (const id of ["#shared", "#method", "#reveal", "#reading", "#after"]) $(id).hidden = true;
-  show("#prepare");
-  stalks.reset();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  openCast("restart");
 }
+
+/** Show the method step in place of the home page, optionally with a method preselected. */
+function openCast(entry, method) {
+  const tab = ["stalks", "phrase", "numbers", "time"].includes(method) ? method : "stalks";
+  document.documentElement.classList.add("casting");
+  for (const id of ["#shared", "#reveal", "#reading", "#after"]) $(id).hidden = true;
+  show("#prepare");
+  show("#method");
+  stalks.reset();
+  selectTab(tab);
+  track("cast_started", { lang, entry });
+  stepView("method", { entry });
+  window.scrollTo(0, 0);
+}
+
+// The cast lives at #cast: links to it work from any page, and Back returns to the home page.
+const castHash = () => /^#(?:cast|method)(?:=([a-z]+))?$/.exec(location.hash);
+window.addEventListener("hashchange", () => {
+  const m = castHash();
+  if (m) return openCast("home", m[1]);
+  if (!$("#home") || !document.documentElement.classList.contains("casting")) return;
+  document.documentElement.classList.remove("casting");
+  stalks.stop();
+  stalks.active = false;
+});
 
 // Reading behaviour: do readers follow the result into the hexagram, line and
 // trigram pages? Only clicks inside the reveal/reading flow count here; the
@@ -732,14 +751,7 @@ document.addEventListener("click", async (ev) => {
   }
   if (!a) return;
   const act = a.dataset.action;
-  if (act === "ready") {
-    track("cast_started", { lang });
-    $("#prepare").hidden = true;
-    show("#method");
-    stepView("method");
-    selectTab("stalks");
-    $("#method").scrollIntoView({ behavior: "smooth", block: "start" });
-  } else if (act === "divide") stalks.divide();
+  if (act === "divide") stalks.divide();
   else if (act === "now") runCast({ at: localIso() });
   else if (act === "skip") {
     clearInterval(revealTimer);
@@ -824,15 +836,9 @@ $("[data-panel=numbers]").addEventListener("submit", (ev) => {
     $("#prepare").hidden = true;
     await runCast(shared, { animate: false });
   }
-  // Deep link from the Learn pages: /#cast skips the guide, /#cast=stalks|phrase|numbers|time also preselects the method.
-  const deep = /^#(?:cast|method)(?:=([a-z]+))?$/.exec(location.hash);
-  if (deep && !Object.keys(shared).length) {
-    $("#prepare").hidden = true;
-    show("#method");
-    stepView("method", { entry: "deep_link" });
-    if (deep[1] && ["stalks", "phrase", "numbers", "time"].includes(deep[1])) selectTab(deep[1]);
-    $("#method").scrollIntoView();
-  }
+  // /#cast opens the method step; /#cast=stalks|phrase|numbers|time also preselects the method.
+  const deep = castHash();
+  if (deep && !Object.keys(shared).length) openCast("deep_link", deep[1]);
   if (location.hash === "#journal" && journal.list().length) {
     $("#journal")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }

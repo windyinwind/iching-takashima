@@ -13,7 +13,7 @@ export const almanacPath = (l: Lang, m?: number) => `/${l}/${YEAR}${m ? `/${Stri
 const key = (l: Lang): "en" | "zh" | "ja" => (l === "hant" ? "zh" : l);
 const esc = (s: unknown) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const monthName = (l: Lang, m: number) => (l === "en" ? MONTH_EN[m - 1] : `${m}月`);
+export const monthName = (l: Lang, m: number) => (l === "en" ? MONTH_EN[m - 1] : `${m}月`);
 const untilOf = (m: number) => MONTHS[m]?.at ?? END;
 
 /** 1-12 while a month's hexagram applies, 0 before the first solar term, null once the year is over. */
@@ -29,7 +29,6 @@ const A = {
     monthH1: (m: number) => `${YEAR}年${m}月运势`, moving: "动爻", to: "之卦", good: "宜", care: "慎", outlook: "事业 · 财运 · 感情", fields: ["事业", "财运", "感情"], tone: { go: "顺势可进", steady: "平稳", hold: "宜守不宜攻" }, tk: "高岛原书如何说这一爻", tkNote: "以下是《增补高岛易断》对此爻的分事占断，原文照录，是明治时代的说法，供对照。",
     more: "读这一爻的全文与占例", steps: "逐步查看这一卦的起法", own: "为自己起一卦", back: "全年总览", span: (a: string, b: string, t: string) => `${a}（${t}）至 ${b}，北京时间`,
     note: "传统文化内容，仅供参考，不保证应验。月运是同一卦对所有人的通用解读，个人情况各有不同；健康、法律和投资方面的决定，请依据事实和专业意见。",
-    strip: (m: number) => `本月之卦（${m}月）`, stripYear: `${YEAR} 年卦`, all: `${YEAR} 全年与各月`,
     desc: `${YEAR}丁未年运势：按高岛冬至占来年的惯例起年卦，得明夷六五；再依节气逐月起卦，一月至十二月逐月解读事业、财运、感情，附宜与慎。`,
     intro: "高岛呑象在书中自述，每年到了冬至，都要占问翌年事物的吉凶，以为常例。本页沿用这个日子：2026 年冬至起一卦看全年，再在每个月交节的时刻各起一卦。每个月都有事业、财运、感情三方面的解读，附宜与慎。",
     method: [
@@ -43,7 +42,6 @@ const A = {
     monthH1: (m: number) => `I Ching for ${MONTH_EN[m - 1]} ${YEAR}`, moving: "Moving line", to: "Changes to", good: "Good for", care: "Careful with", outlook: "Work, money and love", fields: ["Work", "Money", "Love"], tone: { go: "Move forward", steady: "Steady", hold: "Hold back" }, tk: "", tkNote: "",
     more: "Read this line in full, with Takashima’s commentary", steps: "See how this hexagram was cast, step by step", own: "Cast one for yourself", back: "The whole year", span: (a: string, b: string, t: string) => `${a} (${t}) to ${b}, Beijing time`,
     note: "Traditional culture, for reference only, with no guarantee that it comes true. The outlook is one general reading for everybody, and your own situation will differ. Take decisions about health, law or investments on the facts and on professional advice.",
-    strip: (m: number) => `This month’s hexagram (${MONTH_EN[m - 1]})`, stripYear: `The hexagram of ${YEAR}`, all: `All of ${YEAR}, month by month`,
     desc: `The I Ching for ${YEAR}: hexagram 36 for the year, cast at the winter solstice as Takashima did, and one hexagram for each month with an outlook for work, money and love.`,
     intro: "Takashima Donshō wrote that it was his custom to divine about the coming year on the day of the winter solstice. This page keeps his date: one hexagram cast at the solstice of 2026 for the whole year, then one at the solar term that opens each month. Each month has an outlook for work, money and love, with something to do and something to be careful about.",
     method: [
@@ -57,7 +55,6 @@ const A = {
     monthH1: (m: number) => `${YEAR}年${m}月の運勢`, moving: "動爻", to: "之卦", good: "よいこと", care: "気をつけること", outlook: "仕事・金運・恋愛", fields: ["仕事", "金運", "恋愛"], tone: { go: "追い風", steady: "平穏", hold: "守りの時" }, tk: "", tkNote: "",
     more: "この爻の全文と高島の解釈を読む", steps: "この卦の立て方を一歩ずつ見る", own: "自分の卦を立てる", back: "一年の一覧", span: (a: string, b: string, t: string) => `${a}（${t}）から ${b} まで・北京時間`,
     note: "伝統文化の読み物です。参考としてお楽しみください。的中を保証するものではありません。運勢は一つの卦から読んだ全体向けの解説で、事情は人それぞれです。健康・法律・投資の判断は、事実と専門家の意見に基づいて行ってください。",
-    strip: (m: number) => `今月の卦（${m}月）`, stripYear: `${YEAR}年の卦`, all: `${YEAR}年の全体と各月`,
     desc: `${YEAR}年（丁未）の運勢を易経で読む。高島呑象の慣例にならい冬至に立てた年の卦は地火明夷の五爻。一月から十二月まで、月ごとの仕事・金運・恋愛を解説。`,
     intro: "高島呑象は、毎年冬至の日に翌年の吉凶を占うのを常としたと書き残しています。このページはその日取りにならい、2026年の冬至に一年の卦を立て、さらに毎月の節入りの時刻に一卦ずつ立てました。月ごとに仕事・金運・恋愛の傾きと、よいこと、気をつけることを添えています。",
     method: [
@@ -74,23 +71,25 @@ const day = (l: Lang, iso: string) => {
   return l === "en" ? `${d} ${MONTH_EN[mo - 1]}${y === YEAR ? "" : ` ${y}`}, ${m[4]}` : `${y === YEAR ? "" : `${y}年`}${mo}月${d}日 ${m[4]}`;
 };
 const changed = (e: Entry) => getByLines(linesOf(getByNumber(e.n)).map((x, i) => (i === e.p ? 1 - x : x))).number;
-const label = (e: Entry) => lineLabel(e.p, linesOf(getByNumber(e.n))[e.p] === 1);
+export const label = (e: Entry) => lineLabel(e.p, linesOf(getByNumber(e.n))[e.p] === 1);
 const castHref = (l: Lang, e: Entry) => `/${l}/?at=${encodeURIComponent(e.at)}`;
 const rich = (l: Lang, t: string) => esc(t).replace(/\[\[(\d+)\]\]/g, (_, n) => `<a href="${hexPath(l, Number(n))}">${esc(hexShort(l, Number(n)))}</a>`);
 
+/** When a month's hexagram applies, e.g. 1月5日 22:10（小寒）至 2月4日 09:46，北京时间. */
+export const monthSpan = (l: Lang, m: number) => A[key(l)].span(day(l, MONTHS[m - 1].at), day(l, untilOf(m)), MONTHS[m - 1].term[key(l)]);
 const outlookOf = (e: Entry) => OUTLOOK[MONTHS.indexOf(e) + 1]; // the year's entry is not in MONTHS: index 0
-const toneTag = (l: Lang, e: Entry) => { const t = outlookOf(e).tone; return `<span class="tone ${t}">${esc(A[key(l)].tone[t])}</span>`; };
+export const toneTag = (l: Lang, e: Entry) => { const t = outlookOf(e).tone; return `<span class="tone ${t}">${esc(A[key(l)].tone[t])}</span>`; };
 
-function outlook(l: Lang, e: Entry) {
+export function outlookCards(l: Lang, e: Entry) {
   const w = A[key(l)];
-  return `<h2>${esc(w.outlook)}</h2><div class="outlook">${outlookOf(e)[key(l)].map(([t, d], i) => `<section><h3>${esc(w.fields[i])}</h3><p><b>${esc(t)}</b></p><p>${esc(d)}</p></section>`).join("")}</div>`;
+  return `<div class="outlook">${outlookOf(e)[key(l)].map(([t, d], i) => `<section><h3>${esc(w.fields[i])}</h3><p><b>${esc(t)}</b></p><p>${esc(d)}</p></section>`).join("")}</div>`;
 }
 
 function reading(l: Lang, e: Entry) {
   const w = A[key(l)], c = e[key(l)];
   const figureRow = `<div class="hero">${hLink(l, e.n, [e.p])}<span class="muted">${esc(w.moving)}: ${esc(W[l].line(e.p))} · ${esc(label(e))}</span><span class="muted">${esc(w.to)}</span>${hLink(l, changed(e))}</div>`;
   return `<h2>${esc(c.title)} ${toneTag(l, e)}</h2>${figureRow}${lineText(l, e.n, e.p)}
-${outlook(l, e)}
+<h2>${esc(w.outlook)}</h2>${outlookCards(l, e)}
 <section class="essay">${c.body.map((t) => `<p>${rich(l, t)}</p>`).join("")}</section>
 <dl class="almanac-do"><div><dt>${esc(w.good)}</dt><dd>${esc(c.good)}</dd></div><div><dt>${esc(w.care)}</dt><dd>${esc(c.care)}</dd></div></dl>`;
 }
@@ -134,18 +133,10 @@ export function almanacPage(l: Lang, m: number | null, now = Date.now()): { titl
     title: `${h1}${sep}${hexShort(l, e.n)} ${label(e)}`,
     description: `${h1}${sep}${hexShort(l, e.n)} ${label(e)}${l === "en" ? ". " : "。"}${outlookOf(e)[key(l)].map(([t], i) => `${w.fields[i]}${sep}${t}`).join(l === "en" ? "; " : "；")}${l === "en" ? ". " : "。"}${c.sum}`,
     body: `<article class="almanac"><p class="kicker"><a href="${almanacPath(l)}">${esc(w.back)}</a>${cur === m ? ` · ${esc(w.now)}` : ""}</p><h1>${esc(h1)}</h1>
-<p class="muted small">${esc(w.span(day(l, e.at), day(l, untilOf(m)), e.term[key(l)]))}</p>
+<p class="muted small">${esc(monthSpan(l, m))}</p>
 ${reading(l, e)}${topics(l, e)}${links(l, e)}
 <nav class="prevnext">${nav(m - 1, "prev")}<a href="${almanacPath(l)}">${esc(w.back)}</a>${nav(m + 1, "next")}</nav></article>`,
   };
 }
 
 export const almanacNav = (l: Lang) => A[key(l)].nav;
-
-/** The home-page strip: this month's hexagram, or the year's before January's begins. Empty once the year is over. */
-export function almanacStrip(l: Lang, now = Date.now()): string {
-  const cur = currentMonth(now);
-  if (cur === null) return "";
-  const w = A[key(l)], e = cur ? MONTHS[cur - 1] : YEAR_ENTRY;
-  return `<aside class="almanac-strip"><p class="kicker">${esc(cur ? w.strip(cur) : w.stripYear)}</p><a class="almanac-month" href="${almanacPath(l, cur || undefined)}">${figure(linesOf(getByNumber(e.n)), { small: true, hl: [e.p], label: hexShort(l, e.n) })}<span><b>${esc(hexShort(l, e.n))} · ${esc(label(e))}</b><br>${esc(e[key(l)].title)}</span></a><p class="small">${toneTag(l, e)} <a href="${almanacPath(l)}">${esc(w.all)}</a></p></aside>`;
-}
