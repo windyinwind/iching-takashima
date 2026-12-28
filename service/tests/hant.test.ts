@@ -257,10 +257,10 @@ test("all 471 /hant/ server-rendered pages render cleanly with no /zh/ leaks or 
   }
 });
 
-test("sitemap includes all 420 indexable URLs (105 x 4) with zh-Hant alternates", () => {
+test("sitemap includes all 804 indexable URLs (105 x 4, plus 384 Japanese line pages) with zh-Hant alternates", () => {
   const xml = sitemap(ORIGIN);
   const urls = [...xml.matchAll(/<url>/g)];
-  assert.equal(urls.length, 420);
+  assert.equal(urls.length, 804);
   for (const sample of [
     `${ORIGIN}/hant/`,
     `${ORIGIN}/hant/hexagrams`,
